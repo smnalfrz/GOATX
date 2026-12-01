@@ -1,91 +1,116 @@
-GOATX
 
-Futures Market Intelligence
+<p align="center">
+  <img src="https://img.shields.io/badge/GOATX-FUTURES%20INTELLIGENCE-blue?style=for-the-badge">
+  <img src="https://img.shields.io/badge/MARKET-Binance%20USD%E2%93%88--M-orange?style=for-the-badge">
+  <img src="https://img.shields.io/badge/MODE-OBSERVATION%20ONLY-brightgreen?style=for-the-badge">
+</p>
 
-yo, welcome to GOATX.
+<h1 align="center">GOATX</h1>
 
-GOATX is a personal project built to watch the crypto futures market, track unusual activity, and break down market conditions using different data sources.
+<p align="center">
+  Futures Market Intelligence Terminal<br>
+  <b>One Terminal. Multiple Intelligence Modules.</b>
+</p>
 
-Not here to execute trades. Just collecting data, watching the flow, and trying to understand what's happening in the market.
-
-MODE: OBSERVATION ONLY
-NOT A TRADE EXECUTOR.
-
-What's inside?
-
-- Market Radar — scans futures pairs and spots unusual market activity.
-- Candidate Intelligence — ranks interesting market candidates.
-- Order Flow & CVD — watches buying and selling pressure.
-- Order Book Monitor — observes liquidity and order book changes.
-- Market Confluence — combines different market data.
-- Signal Engine — evaluates market conditions.
-- Historical Observer — tracks what happens after signals appear.
-- Signal Intelligence — takes a deeper look at signal data.
-- Signal Lifecycle — follows signal development.
-- Signal Tracking — keeps track of signal performance.
-
-Getting started
-
-You'll need:
-
-- Node.js
-- npm
-- Internet connection
-
-Getting started
-
-You'll need:
-
-- Node.js
-- npm
-- Internet connection
-
-Clone the repo:
-
-git clone https://github.com/smnalfrz/GOATX.git
-cd GOATX
-
-Install dependencies:
-
-npm install
-
-Run it:
-
-node command-center.js
-
-A few things to know
-
-- Binance USDⓈ-M Futures market data.
-- No trade execution.
-- No automatic orders.
-- No wallet connection.
-- No private keys or seed phrases.
-- No exchange API credentials needed for public market data.
-
-Access
-
-GOATX currently uses a basic offline license key.
-
-Need access? Hit me up:
-
-smnalfrz@gmail.com
-
-DYOR
-
-Do your own research. Always.
-
-GOATX is an experimental market observation project, not financial advice. Data can be incomplete, signals can be wrong, and market conditions can change fast.
-
-Don't blindly follow the output. Check the data, do your own research, and make your own decisions.
-
-About
-
-Built by SAINT
-
-GitHub: "@smnalfrz" (https://github.com/smnalfrz)
-
-Email: smnalfrz@gmail.com
+<p align="center">
+  Built for market observation, data analysis, and signal research.
+</p>
 
 ---
 
-watch the flow. read the data. DYOR.
+## About
+
+GOATX is a modular market intelligence terminal built to observe and analyze Binance USDⓈ-M Futures market data.
+
+It combines multiple market-analysis modules into one terminal, helping users monitor market activity, identify unusual conditions, and study signal behavior.
+
+**GOATX is an observation tool, not a trading bot.**
+
+## Features
+
+| Module | Description |
+|---|---|
+| Market Radar | Scans futures market activity |
+| Candidate Intelligence | Ranks potential market candidates |
+| Order Flow & CVD | Observes aggressive buying and selling activity |
+| Order Book Monitor | Tracks visible order-book liquidity |
+| Market Confluence | Combines multiple market observations |
+| Signal Engine | Evaluates market conditions |
+| Historical Observer | Records historical signal outcomes |
+| Signal Intelligence | Analyzes signal characteristics |
+| Signal Lifecycle | Observes signal development |
+| Signal Tracking | Tracks signal behavior over time |
+
+## Market & Data
+
+- **Exchange:** Binance USDⓈ-M Futures
+- **Market:** Futures
+- **Data:** Public market data
+- **Execution:** Disabled
+- **API keys:** Not required
+- **Trading orders:** Not supported
+
+## Installation
+
+Requirements:
+- Android with Termux or a Linux environment
+- Node.js
+- Git
+
+Clone the repository:
+
+```bash
+git clone https://github.com/smnalfrz/GOATX.git
+cd GOATX
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start GOATX:
+
+```bash
+node command-center.js
+```
+
+## License Access
+
+GOATX uses a local offline license-key check.
+
+To request access, contact:
+
+**Email:** smnalfrz@gmail.com
+
+Include your intended username or GitHub profile when requesting a key.
+
+## Important Notice
+
+> [!WARNING]
+> GOATX is provided for educational, analytical, and research purposes only.
+
+- Not financial advice.
+- Not a trading signal service.
+- Does not execute trades.
+- Does not guarantee market predictions or profits.
+- Always do your own research (DYOR).
+
+## Developer
+
+<p align="center">
+  <b>SAINT</b><br>
+  Developer & Project Maintainer
+  <br><br>
+  <a href="https://github.com/smnalfrz">GitHub</a> ·
+  <a href="https://github.com/smnalfrz/GOATX">Repository</a>
+  <br>
+  <a href="mailto:smnalfrz@gmail.com">smnalfrz@gmail.com</a>
+</p>
+
+---
+
+<p align="center">
+  <i>GOATX — Observe the market. Understand the data.</i>
+</p>
