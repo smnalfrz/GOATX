@@ -1,0 +1,229 @@
+===== src/scanner/discovery.ts =====
+9:  console.log("\n===== GOATX MARKET DISCOVERY =====");
+60:    console.log("Eligible pairs:", markets.length);
+61:    console.log("Universe: Dynamic Binance Spot USDT");
+62:    console.log("Liquidity floor: NONE");
+63:    console.log("Pair limit: NONE");
+64:    console.log("Shared market filter: ACTIVE");
+65:    console.log("BTC / ETH excluded: YES");
+66:    console.log("Stablecoin / fiat filter: ACTIVE");
+67:    console.log("Known tokenized equities filter: ACTIVE");
+69:    console.log("\nTOP 20 BY 24H QUOTE VOLUME\n");
+72:      console.log(
+82:    console.log(
+===== src/scanner/volume-intelligence.ts =====
+169:  console.log("\n===== GOATX FULL MARKET RADAR V5 =====");
+170:  console.log("Mode: FULL BINANCE SPOT USDT");
+171:  console.log("Time source: Binance Server Time");
+172:  console.log("Timeframe: 5m");
+173:  console.log("Baseline: 20 completed candles");
+174:  console.log("Loading market universe...\n");
+193:    console.log("===== BINANCE CLOCK SYNC =====");
+194:    console.log(
+198:    console.log(
+202:    console.log("Server-device offset:", clock.offset, "ms");
+204:    console.log("\n===== LOCKED CANDLE WINDOW =====");
+205:    console.log(
+209:    console.log(
+213:    console.log("Window: LAST COMPLETED 5m CANDLE");
+214:    console.log("All pairs use the SAME candle\n");
+253:    console.log("Eligible pairs:", candidates.length);
+254:    console.log("Liquidity floor: NONE");
+255:    console.log("Pair limit: NONE");
+256:    console.log("\nScanning all pairs...\n");
+285:      console.log(
+321:    console.log("\n===== TOP 30 VOLUME ANOMALIES =====\n");
+329:      console.log(
+340:    console.log("\n===== SNAPSHOT SAVED =====");
+341:    console.log("File:", SNAPSHOT_FILE);
+342:    console.log("Server timestamp:", snapshot.savedAt);
+343:    console.log(
+347:    console.log(
+352:    console.log("\n===== SCAN SUMMARY =====");
+353:    console.log("Universe:", candidates.length);
+354:    console.log("Analyzed:", results.length);
+355:    console.log("Failed:", failed);
+356:    console.log("Status: DATA ONLY — NOT A TRADE SIGNAL");
+359:    console.log(
+===== src/scanner/candidate-coordinator.ts =====
+254:  console.log("\n===== GOATX CANDIDATE COORDINATOR V1 =====");
+344:  console.log("");
+345:  console.log(paint("  GOATX / CANDIDATE INTELLIGENCE", UI.cyan + UI.bold));
+346:  console.log(paint("  ──────────────────────────────", UI.gray));
+347:  console.log("  UNIVERSE       " + snapshot.universe);
+348:  console.log("  VALID PAIRS    " + valid.length);
+349:  console.log("  SELECTED       " + candidates.length);
+350:  console.log("");
+351:  console.log(paint("  PRIORITY    " + priority, UI.green));
+352:  console.log(paint("  SECONDARY   " + secondary, UI.yellow));
+353:  console.log(paint("  LOW LIQUID  " + low, UI.gray));
+354:  console.log(paint("  ──────────────────────────────", UI.gray));
+355:  console.log(paint("  SELECTED CANDIDATES", UI.white + UI.bold));
+358:    console.log(paint("  No candidates found.", UI.gray));
+365:    console.log("");
+366:    console.log(
+370:    console.log("     SCORE   " + paint(item.score.toFixed(2), UI.cyan));
+371:    console.log("     TIER    " + paint(item.tier, tierColor));
+372:    console.log("     RATIO   " + item.ratio.toFixed(2) + "x");
+375:  console.log("");
+376:  console.log(paint("  ──────────────────────────────", UI.gray));
+377:  console.log("  Candle: " + new Date(snapshot.candleOpenTime).toISOString());
+378:  console.log(paint("  STATUS: SUCCESS", UI.green));
+379:  console.log("  Snapshot saved.");
+384:  console.error("\nCOORDINATOR FAILED:", error.message);
+===== src/orderflow/trade-flow.ts =====
+360:  console.log("\n===== GOATX TRADE FLOW V4.3 =====");
+361:  console.log("Source: Binance Aggregate Trades");
+362:  console.log("Time source: Binance Server Time");
+363:  console.log("Candidate source: Candidate Coordinator V1");
+364:  console.log("Discovery: Full Binance Spot USDT");
+365:  console.log("Ranking: Shared Coordinator selection");
+366:  console.log("Flow window: Radar completed 5m candle");
+371:    console.log("\n===== CLOCK SYNCHRONIZATION =====");
+372:    console.log(
+376:    console.log(
+380:    console.log(
+391:    console.log("\n===== RADAR CANDLE ALIGNMENT =====");
+392:    console.log("Candle open UTC:", new Date(startTime).toISOString());
+393:    console.log("Candle close UTC:", new Date(endTime).toISOString());
+394:    console.log("Window source: Candidate Coordinator V1 snapshot");
+395:    console.log("Timestamp validation: PASSED");
+396:    console.log("All candidates use the SAME completed candle");
+398:    console.log("\n===== CANDIDATE SELECTION =====");
+399:    console.log("Radar universe:", loaded.universe);
+400:    console.log(
+405:    console.log("Candidates selected:", loaded.candidates.length);
+420:        console.log(`\n${r.symbol}`);
+421:        console.log("Monitoring tier:", r.tier);
+422:        console.log("Composite score:", r.score.toFixed(1) + "/100");
+423:        console.log("Radar anomaly:", r.radarRatio.toFixed(2) + "x");
+424:        console.log("Current 5m volume: $" + r.currentVolume.toFixed(2));
+425:        console.log("24h quote volume: $" + r.volume24h.toFixed(2));
+426:        console.log("24h trades:", r.trades24h);
+427:        console.log("Trades in aligned candle:", r.trades);
+428:        console.log("Pages:", r.pages);
+429:        console.log("Coverage:", r.complete ? "COMPLETE" : "INCOMPLETE");
+430:        console.log("Buy: $" + r.buy.toFixed(2));
+431:        console.log("Sell: $" + r.sell.toFixed(2));
+432:        console.log("Net: $" + r.net.toFixed(2));
+433:        console.log("Buy ratio:", (r.buyRatio * 100).toFixed(1) + "%");
+434:        console.log("Price change:", r.priceChange.toFixed(3) + "%");
+435:        console.log("Status:", r.status);
+446:        console.log(
+485:    console.log("\n===== GOATX TRADE FLOW V4.3 SUMMARY =====");
+486:    console.log("Radar universe:", loaded.universe);
+487:    console.log("Selected:", loaded.candidates.length);
+488:    console.log(
+492:    console.log(
+496:    console.log(
+500:    console.log("Analyzed:", results.length);
+501:    console.log("Failed:", failures.length);
+502:    console.log("Complete coverage:", completeCoverage);
+503:    console.log(
+509:    console.log("Saved:", OUTPUT_FILE);
+510:    console.log("Status: OBSERVATION ONLY — NOT A TRADE SIGNAL");
+513:    console.log("\nSCANNER ERROR:", error.message);
+===== src/orderflow/cvd-absorption.ts =====
+327:  console.log("\n===== GOATX CVD & ABSORPTION V1 =====");
+359:  console.log("Candidate source: Candidate Coordinator V1");
+360:  console.log("Coordinator age:", Math.round(coordinatorAge / 1000), "sec");
+361:  console.log("Radar snapshot age:", Math.round(radarAge / 1000), "sec");
+362:  console.log("Candidates:", candidates.length);
+363:  console.log(
+367:  console.log(
+391:      console.log(
+404:      console.log(
+440:  console.log("\n===== CVD SUMMARY =====");
+441:  console.log("Candidates:", candidates.length);
+442:  console.log("Analyzed:", results.length);
+443:  console.log("Failed:", failures.length);
+444:  console.log(
+450:  console.log("Saved:", OUTPUT_FILE);
+451:  console.log("Status: OBSERVATION ONLY — NOT A TRADE SIGNAL");
+455:  console.error("\nFATAL:", error.message);
+===== src/orderflow/orderbook-intelligence.ts =====
+238:  console.log("\n===== GOATX ORDER BOOK INTELLIGENCE V1 =====");
+271:  console.log("Candidate source: Candidate Coordinator V1");
+272:  console.log("Coordinator age:", Math.round(coordinatorAge / 1000), "sec");
+273:  console.log("Radar snapshot age:", Math.round(radarAge / 1000), "sec");
+274:  console.log("Radar universe:", snapshot.universe);
+275:  console.log("Candidates:", candidates.length);
+276:  console.log("Candle:", new Date(snapshot.candleOpenTime).toISOString());
+277:  console.log("Depth limit:", DEPTH_LIMIT);
+278:  console.log("Concurrency:", CONCURRENCY);
+311:      console.log(
+346:    console.log("\n===== ORDER BOOK SUMMARY =====");
+347:    console.log("Analyzed:", results.length);
+348:    console.log("Failed:", failed.length);
+349:    console.log("Saved:", OUTPUT_FILE);
+351:    console.log("\nTOP ORDER BOOK IMBALANCE\n");
+358:      console.log(
+370:    console.log("\nStatus: ORDER BOOK OBSERVATION — NOT A TRADE SIGNAL");
+373:    console.error(
+===== src/orderflow/orderbook-persistence.ts =====
+353:  console.log("\n===== GOATX ORDER BOOK PERSISTENCE V2 =====");
+354:  console.log("Mode: ONE-SHOT OBSERVATION");
+355:  console.log("Candidate source: Candidate Coordinator V1");
+356:  console.log("Wall price tolerance:", WALL_PRICE_TOLERANCE * 100, "%");
+357:  console.log("History window:", MAX_HISTORY_GAP_MS / 1000, "seconds");
+390:    console.log("Coordinator age:", Math.round(coordinatorAge / 1000), "sec");
+391:    console.log("Radar age:", Math.round(radarAge / 1000), "sec");
+392:    console.log("Candidates:", candidates.length);
+441:      console.log(
+475:    console.log("\n===== PERSISTENCE SUMMARY =====");
+476:    console.log("Analyzed:", results.length);
+477:    console.log("Failed:", failures.length);
+478:    console.log("History symbols:", levelHistory.size);
+489:      console.log(
+496:    console.log("Saved snapshot:", OUTPUT_FILE);
+497:    console.log("Saved history:", STATE_FILE);
+498:    console.log("MODE: ONE-SHOT — NO CONTINUOUS CYCLE");
+500:    console.error(
+509:  console.error("PERSISTENCE ERROR:", error.message);
+===== src/signals/market-confluence.ts =====
+216:  console.log("\n===== GOATX MARKET CONFLUENCE V1 =====");
+637:  console.log("\n===== SOURCE VALIDATION =====");
+638:  console.log("Radar age:", Math.round(ages.radar / 1000), "sec");
+639:  console.log("Trade Flow age:", Math.round(ages.tradeFlow / 1000), "sec");
+640:  console.log("CVD age:", Math.round(ages.cvd / 1000), "sec");
+641:  console.log("Order Book age:", Math.round(ages.orderbook / 1000), "sec");
+642:  console.log("Persistence age:", Math.round(ages.persistence / 1000), "sec");
+644:  console.log("\n===== CONFLUENCE RESULTS =====");
+645:  console.log("Analyzed:", results.length);
+646:  console.log("Missing sources:", missingSources);
+647:  console.log("Rejected data:", rejectedData);
+648:  console.log("Insufficient sample:", insufficientSample.length);
+650:  console.log("\n===== TOP 15 CANDIDATES =====");
+653:    console.log(
+663:      console.log("  Warnings:", row.warnings.join(", "));
+667:  console.log("\nSaved:", OUTPUT_FILE);
+668:  console.log("Status: OBSERVATION ONLY - NOT A TRADE SIGNAL");
+674:  console.error("\nCONFLUENCE ERROR:", error.message);
+===== src/signals/signal-engine.ts =====
+61:    console.log("SIGNAL ENGINE: REJECT");
+62:    console.log("Missing snapshots:", missing.join(", "));
+84:    console.log("SIGNAL ENGINE: REJECT — STALE DATA");
+86:      console.log(`  ${name}: ${finite(ms) ? Math.round((ms as number) / 1000) + "s old" : "UNKNOWN"}`);
+88:    if (staleSources.length) console.log("  Stale confluence sources:", staleSources.join(", "));
+287:  console.log("");
+288:  console.log(paint("  GOATX / SIGNAL REPORT", UI.cyan + UI.bold));
+289:  console.log("  " + paint("BUY " + counts.buy, UI.green) +
+293:  console.log(paint("  ──────────────────────────────", UI.gray));
+307:    console.log(
+316:      console.log("       " + paint("FLOW ", UI.gray) +
+325:        console.log("       " + paint(shown.join(" / ") + extra, UI.gray));
+330:  console.log(paint("  ──────────────────────────────", UI.gray));
+331:  console.log("  Snapshot saved.");
+332:  console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
+===== src/backtest/historical-collector.ts =====
+108:    console.log("Latest signal skipped: snapshot/source stale or invalid.");
+152:  console.log("\n===== GOATX HISTORICAL COLLECTOR =====");
+153:  console.log("Snapshot:", snapshot.generatedAt);
+154:  console.log("Snapshot age:", Math.round(snapshotAge / 1000), "sec");
+155:  console.log("Fresh sources:", sourceFresh);
+156:  console.log("New signals:", additions.filter(x => x.type === "SIGNAL").length);
+157:  console.log("New outcomes:", additions.filter(x => x.type === "OUTCOME").length);
+158:  console.log("Total events:", events.length + additions.length);
+159:  console.log("Saved:", OUTPUT);
+160:  console.log("Status: HISTORICAL OBSERVATION — NOT A TRADE SIGNAL");
+164:  console.error("HISTORICAL COLLECTOR ERROR:", error.message);

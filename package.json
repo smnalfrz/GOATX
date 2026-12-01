@@ -1,0 +1,40 @@
+{
+  "name": "GOATX2",
+  "version": "2.0.0",
+  "description": "GOATX2 - Smart Asset Intelligence & Trading Engine v2 with Signal Intelligence",
+  "main": "command-center.js",
+  "scripts": {
+    "start": "node command-center.js",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "echo \"Tests: run individual modules via command-center\"",
+    "signal-intelligence": "node src/signals/signal-intelligence.js",
+    "signal-lifecycle": "node src/signals/signal-lifecycle.js dashboard",
+    "signal-tracking": "node src/signals/signal-tracking.js dashboard"
+  },
+  "keywords": [
+    "binance",
+    "futures",
+    "trading",
+    "signal",
+    "intelligence",
+    "crypto"
+  ],
+  "author": "GOATX2",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.21.1",
+    "dotenv": "^18.0.10",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
