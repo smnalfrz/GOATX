@@ -468,9 +468,9 @@ async function cleanupExpiredSignals() {
         saveState(state);
     return removed;
 }
-function formatWita(timestamp) {
+function formatUTC(timestamp) {
     return new Intl.DateTimeFormat("id-ID", {
-        timeZone: "Asia/Makassar",
+        timeZone: "UTC",
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -478,7 +478,7 @@ function formatWita(timestamp) {
         minute: "2-digit",
         second: "2-digit",
         hourCycle: "h23"
-    }).format(new Date(timestamp)) + " WITA";
+    }).format(new Date(timestamp)) + " UTC";
 }
 function formatCountdown(milliseconds) {
     if (milliseconds <= 0)
@@ -507,10 +507,10 @@ async function displaySignalDashboard() {
             const entryStatus = s.entryZone ? `Zone: ${s.entryZone.low}-${s.entryZone.high}` : "No zone";
             console.log(`${s.id} | ${s.symbol} ${s.direction} | ${s.status} | Age: ${ageMin}m | Remaining: ${remainingMin}m | Conf: ${s.confidence} | ${s.signalStatus} | ${entryStatus}`);
             console.log(`  ENTRY: ${s.idealPrice ?? "N/A"} | SL: ${s.stopLoss ?? "N/A"} | TP1: ${s.tp1 ?? "N/A"} | TP2: ${s.tp2 ?? "N/A"} | TP3: ${s.tp3 ?? "N/A"}`);
-            console.log(`  EST. EVALUASI: ${formatWita(reviewAt)} | ${formatCountdown(reviewAt - now)}`);
+            console.log(`  EST. EVALUASI: ${formatUTC(reviewAt)} | ${formatCountdown(reviewAt - now)}`);
             if (s.updates.length > 0) {
                 const last = s.updates[s.updates.length - 1];
-                console.log(`  Last update: ${new Date(last.timestamp).toLocaleTimeString()} - ${last.details}`);
+                console.log(`  Last update: ${new Date(last.timestamp).toLocaleTimeString("en-GB", { timeZone: "UTC", hour12: false })} - ${last.details}`);
             }
         }
     }
@@ -520,7 +520,7 @@ async function displaySignalDashboard() {
             const outcome = h.outcome ? `${h.outcome.result} (${h.outcome.pnlPercent >= 0 ? "+" : ""}${h.outcome.pnlPercent.toFixed(2)}%)` : h.status;
             console.log(`${h.symbol} ${h.direction} | ${outcome} | Dur: ${h.outcome?.durationMinutes ?? "N/A"}m | Conf: ${h.confidence}`);
             if (h.outcome?.closedAt) {
-                console.log(`  OUTCOME TERDETEKSI: ${formatWita(h.outcome.closedAt)} | Exit: ${h.outcome.exitPrice}`);
+                console.log(`  OUTCOME TERDETEKSI: ${formatUTC(h.outcome.closedAt)} | Exit: ${h.outcome.exitPrice}`);
             }
         }
     }

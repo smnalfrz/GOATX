@@ -324,11 +324,11 @@ function GOATXLogoFrame(phase = 0) {
 function GOATXClock() {
   const now = new Date();
   return now.toLocaleDateString("en-GB", {
-    timeZone: "Asia/Makassar"
+    timeZone: "UTC"
   }) + "  " + now.toLocaleTimeString("en-GB", {
-    timeZone: "Asia/Makassar",
+    timeZone: "UTC",
     hour12: false
-  }) + " WITA";
+  }) + " UTC";
 }
 
 function panel(phase = 0) {
