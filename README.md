@@ -32,6 +32,14 @@ You'll need:
 - npm
 - Internet connection
 
+Getting started
+
+You'll need:
+
+- Node.js
+- npm
+- Internet connection
+
 Clone the repo:
 
 git clone https://github.com/smnalfrz/GOATX.git
