@@ -2,6 +2,17 @@
 import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
+import {
+  accent,
+  bold,
+  dim,
+  green,
+  moduleHeader,
+  muted,
+  ratioColored,
+  table,
+  yellow,
+} from "../ui/theme";
 
 const API = BINANCE_API;
 
@@ -251,7 +262,7 @@ async function loadRadar(): Promise<{
 }
 
 async function main() {
-  console.log("\n===== GOATX CANDIDATE COORDINATOR V1 =====");
+  console.log("\n" + moduleHeader("GOATX CANDIDATE COORDINATOR V1", "TRADE FLOW COMPOSITE V1 · RADAR V5 SNAPSHOT"));
 
   const loaded = await loadRadar();
   const snapshot = loaded.snapshot;
@@ -325,57 +336,57 @@ async function main() {
   );
 
 
-  const UI = {
-    reset: "\x1b[0m",
-    bold: "\x1b[1m",
-    cyan: "\x1b[38;5;81m",
-    green: "\x1b[38;5;78m",
-    yellow: "\x1b[38;5;221m",
-    red: "\x1b[38;5;203m",
-    gray: "\x1b[38;5;245m",
-    white: "\x1b[38;5;255m"
-  };
-  const paint = (v: string, c: string) => c + v + UI.reset;
-
   const priority = candidates.filter(x => x.tier === "PRIORITY").length;
   const secondary = candidates.filter(x => x.tier === "SECONDARY").length;
   const low = candidates.filter(x => x.tier === "LOW LIQUIDITY").length;
 
   console.log("");
-  console.log(paint("  GOATX / CANDIDATE INTELLIGENCE", UI.cyan + UI.bold));
-  console.log(paint("  ──────────────────────────────", UI.gray));
+  console.log(bold("  GOATX / CANDIDATE INTELLIGENCE"));
+  console.log(dim("  ──────────────────────────────"));
   console.log("  UNIVERSE       " + snapshot.universe);
   console.log("  VALID PAIRS    " + valid.length);
   console.log("  SELECTED       " + candidates.length);
   console.log("");
-  console.log(paint("  PRIORITY    " + priority, UI.green));
-  console.log(paint("  SECONDARY   " + secondary, UI.yellow));
-  console.log(paint("  LOW LIQUID  " + low, UI.gray));
-  console.log(paint("  ──────────────────────────────", UI.gray));
-  console.log(paint("  SELECTED CANDIDATES", UI.white + UI.bold));
+  console.log(green("  PRIORITY    " + priority));
+  console.log(yellow("  SECONDARY   " + secondary));
+  console.log(muted("  LOW LIQUID  " + low));
+  console.log(dim("  ──────────────────────────────"));
+  console.log(bold("  SELECTED CANDIDATES"));
 
   if (!candidates.length) {
-    console.log(paint("  No candidates found.", UI.gray));
+    console.log(muted("  No candidates found."));
+  } else {
+    console.log(
+      table({
+        columns: [
+          { header: "#", align: "right" },
+          { header: "SYMBOL" },
+          { header: "SCORE", align: "right" },
+          { header: "TIER" },
+          { header: "RATIO", align: "right" },
+        ],
+        rows: candidates.map((item, index) => {
+          const tierColored =
+            item.tier === "PRIORITY" ? green(item.tier)
+            : item.tier === "SECONDARY" ? yellow(item.tier)
+            : muted(item.tier);
+
+          return [
+            String(index + 1).padStart(2, "0"),
+            bold(item.symbol),
+            accent(item.score.toFixed(2)),
+            tierColored,
+            ratioColored(item.ratio.toFixed(2) + "x", item.ratio),
+          ];
+        }),
+      })
+    );
   }
 
-  candidates.forEach((item, index) => {
-    const tierColor = item.tier === "PRIORITY" ? UI.green
-      : item.tier === "SECONDARY" ? UI.yellow : UI.gray;
-
-    console.log("");
-    console.log(
-      "  " + paint(String(index + 1).padStart(2, "0"), UI.gray) +
-      " " + paint(String(item.symbol), UI.white + UI.bold)
-    );
-    console.log("     SCORE   " + paint(item.score.toFixed(2), UI.cyan));
-    console.log("     TIER    " + paint(item.tier, tierColor));
-    console.log("     RATIO   " + item.ratio.toFixed(2) + "x");
-  });
-
   console.log("");
-  console.log(paint("  ──────────────────────────────", UI.gray));
+  console.log(dim("  ──────────────────────────────"));
   console.log("  Candle: " + new Date(snapshot.candleOpenTime).toISOString());
-  console.log(paint("  STATUS: SUCCESS", UI.green));
+  console.log(green("  STATUS: SUCCESS"));
   console.log("  Snapshot saved.");
 
 }

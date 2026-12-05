@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const promises_1 = require("node:fs/promises");
+const theme_1 = require("../ui/theme");
 const API = binance_client_1.BINANCE_API;
 const COORDINATION_FILE = "data/snapshots/candidate-coordination.jsonl";
 const OUTPUT_FILE = "data/snapshots/orderbook-intelligence.jsonl";
@@ -162,7 +163,7 @@ async function fetchOrderBook(symbol) {
     };
 }
 async function main() {
-    console.log("\n===== GOATX ORDER BOOK INTELLIGENCE V1 =====");
+    console.log("\n" + (0, theme_1.moduleHeader)("GOATX ORDER BOOK INTELLIGENCE V1", "Candidate Coordinator V1 · Futures order book depth"));
     try {
         const snapshot = await loadCoordination();
         const serverTime = await getServerTime();
@@ -236,20 +237,35 @@ async function main() {
         console.log("Analyzed:", results.length);
         console.log("Failed:", failed.length);
         console.log("Saved:", OUTPUT_FILE);
-        console.log("\nTOP ORDER BOOK IMBALANCE\n");
-        results.slice(0, 15).forEach((item, index) => {
-            const imbalance = item.imbalance1 === null
-                ? "UNKNOWN"
-                : `${item.imbalance1.toFixed(2)}%`;
-            console.log(`${String(index + 1).padStart(2, "0")}. ${item.symbol}` +
-                ` | Spread: ${item.spreadBps.toFixed(2)} bps` +
-                ` | Imbalance ±1%: ${imbalance}` +
-                ` | Bid: $${item.bidDepth1.toFixed(0)}` +
-                ` | Ask: $${item.askDepth1.toFixed(0)}` +
-                ` | Liquidity: ${item.liquidity}` +
-                ` | Radar ratio: ${item.ratio.toFixed(2)}x` +
-                ` | Tier: ${item.tier}`);
-        });
+        if (results.length) {
+            console.log("\n" + (0, theme_1.bold)("TOP ORDER BOOK IMBALANCE"));
+            console.log((0, theme_1.table)({
+                columns: [
+                    { header: "#", align: "right" },
+                    { header: "SYMBOL" },
+                    { header: "SPREAD", align: "right" },
+                    { header: "IMBALANCE ±1%", align: "right" },
+                    { header: "BID ±1%", align: "right" },
+                    { header: "ASK ±1%", align: "right" },
+                    { header: "LIQUIDITY" },
+                    { header: "RADAR", align: "right" },
+                    { header: "TIER" }
+                ],
+                rows: results.slice(0, 15).map((item, index) => [
+                    String(index + 1).padStart(2, "0"),
+                    item.symbol,
+                    item.spreadBps.toFixed(2) + " bps",
+                    item.imbalance1 === null
+                        ? "UNKNOWN"
+                        : (0, theme_1.changeColored)(item.imbalance1.toFixed(2) + "%", item.imbalance1),
+                    "$" + item.bidDepth1.toFixed(0),
+                    "$" + item.askDepth1.toFixed(0),
+                    item.liquidity,
+                    (0, theme_1.ratioColored)(item.ratio.toFixed(2) + "x", item.ratio),
+                    item.tier
+                ])
+            }));
+        }
         console.log("\nStatus: ORDER BOOK OBSERVATION — NOT A TRADE SIGNAL");
     }
     catch (error) {

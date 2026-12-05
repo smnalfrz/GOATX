@@ -42,6 +42,7 @@ exports.cleanupExpiredSignals = cleanupExpiredSignals;
 exports.displaySignalDashboard = displaySignalDashboard;
 const fs = __importStar(require("node:fs"));
 const path = __importStar(require("node:path"));
+const theme_1 = require("../ui/theme");
 const STATE_DIR = path.resolve("data/state");
 const SIGNAL_STATE_FILE = path.join(STATE_DIR, "signal-lifecycle.json");
 const SIGNAL_HISTORY_FILE = path.join(STATE_DIR, "signal-history.jsonl");
@@ -494,19 +495,47 @@ function formatCountdown(milliseconds) {
 async function displaySignalDashboard() {
     const active = await getActiveSignals();
     const history = await getSignalHistory(20);
-    console.log("\n===== SIGNAL LIFECYCLE DASHBOARD =====");
+    console.log("");
+    console.log((0, theme_1.moduleHeader)("SIGNAL LIFECYCLE DASHBOARD"));
     console.log(`Active / partial signals: ${active.length}`);
     console.log(`Historical signals (last 20): ${history.length}`);
     if (active.length > 0) {
-        console.log("\n--- ACTIVE SIGNALS ---");
+        console.log("");
+        console.log((0, theme_1.bold)("ACTIVE SIGNALS"));
+        console.log((0, theme_1.table)({
+            columns: [
+                { header: "ID" },
+                { header: "SYMBOL" },
+                { header: "DIR" },
+                { header: "STATUS" },
+                { header: "AGE", align: "right" },
+                { header: "REMAIN", align: "right" },
+                { header: "CONF", align: "right" },
+                { header: "SIGNAL" },
+                { header: "ENTRY ZONE" },
+            ],
+            rows: active.map((s) => {
+                const now = Date.now();
+                const ageMin = Math.round((now - s.createdAt) / 60000);
+                const remainingMin = Math.round((s.expiresAt - now) / 60000);
+                const dirColored = s.direction === "LONG" ? (0, theme_1.green)(s.direction) : (0, theme_1.red)(s.direction);
+                return [
+                    s.id,
+                    s.symbol,
+                    dirColored,
+                    statusColored(s.status),
+                    `${ageMin}m`,
+                    `${remainingMin}m`,
+                    String(s.confidence),
+                    s.signalStatus,
+                    s.entryZone ? `Zone: ${s.entryZone.low}-${s.entryZone.high}` : "No zone",
+                ];
+            }),
+        }));
         for (const s of active) {
             const now = Date.now();
-            const ageMin = Math.round((now - s.createdAt) / 60000);
-            const remainingMin = Math.round((s.expiresAt - now) / 60000);
             const reviewAt = s.estimatedReviewAt ?? (s.createdAt + s.scalpingDuration * 60000);
-            const entryStatus = s.entryZone ? `Zone: ${s.entryZone.low}-${s.entryZone.high}` : "No zone";
-            console.log(`${s.id} | ${s.symbol} ${s.direction} | ${s.status} | Age: ${ageMin}m | Remaining: ${remainingMin}m | Conf: ${s.confidence} | ${s.signalStatus} | ${entryStatus}`);
-            console.log(`  ENTRY: ${s.idealPrice ?? "N/A"} | SL: ${s.stopLoss ?? "N/A"} | TP1: ${s.tp1 ?? "N/A"} | TP2: ${s.tp2 ?? "N/A"} | TP3: ${s.tp3 ?? "N/A"}`);
+            console.log(`  ${s.id} ENTRY: ${s.idealPrice ?? "N/A"} | SL: ${s.stopLoss ?? "N/A"} | TP1: ${s.tp1 ?? "N/A"} | TP2: ${s.tp2 ?? "N/A"} | TP3: ${s.tp3 ?? "N/A"}`);
             console.log(`  EST. EVALUASI: ${formatUTC(reviewAt)} | ${formatCountdown(reviewAt - now)}`);
             if (s.updates.length > 0) {
                 const last = s.updates[s.updates.length - 1];
@@ -515,14 +544,51 @@ async function displaySignalDashboard() {
         }
     }
     if (history.length > 0) {
-        console.log("\n--- RECENT HISTORY ---");
-        for (const h of history.slice(0, 10)) {
-            const outcome = h.outcome ? `${h.outcome.result} (${h.outcome.pnlPercent >= 0 ? "+" : ""}${h.outcome.pnlPercent.toFixed(2)}%)` : h.status;
-            console.log(`${h.symbol} ${h.direction} | ${outcome} | Dur: ${h.outcome?.durationMinutes ?? "N/A"}m | Conf: ${h.confidence}`);
-            if (h.outcome?.closedAt) {
-                console.log(`  OUTCOME TERDETEKSI: ${formatUTC(h.outcome.closedAt)} | Exit: ${h.outcome.exitPrice}`);
-            }
-        }
+        console.log("");
+        console.log((0, theme_1.bold)("RECENT HISTORY"));
+        console.log((0, theme_1.table)({
+            columns: [
+                { header: "SYMBOL" },
+                { header: "DIR" },
+                { header: "OUTCOME" },
+                { header: "DUR", align: "right" },
+                { header: "CONF", align: "right" },
+                { header: "EXIT", align: "right" },
+                { header: "CLOSED" },
+            ],
+            rows: history.slice(0, 10).map((h) => {
+                const outcomeText = h.outcome
+                    ? `${h.outcome.result} (${h.outcome.pnlPercent >= 0 ? "+" : ""}${h.outcome.pnlPercent.toFixed(2)}%)`
+                    : h.status;
+                const outcomeColored = h.outcome
+                    ? (0, theme_1.changeColored)(outcomeText, h.outcome.pnlPercent)
+                    : statusColored(h.status);
+                const dirColored = h.direction === "LONG" ? (0, theme_1.green)(h.direction) : (0, theme_1.red)(h.direction);
+                return [
+                    h.symbol,
+                    dirColored,
+                    outcomeColored,
+                    h.outcome ? `${h.outcome.durationMinutes}m` : "N/A",
+                    String(h.confidence),
+                    h.outcome ? String(h.outcome.exitPrice) : "N/A",
+                    h.outcome?.closedAt ? formatUTC(h.outcome.closedAt) : "N/A",
+                ];
+            }),
+        }));
+    }
+}
+function statusColored(status) {
+    switch (status) {
+        case "ACTIVE":
+        case "FULL_TP":
+            return (0, theme_1.green)(status);
+        case "PARTIAL_TP":
+            return (0, theme_1.yellow)(status);
+        case "STOP_LOSS":
+        case "INVALIDATED":
+            return (0, theme_1.red)(status);
+        default:
+            return (0, theme_1.muted)(status);
     }
 }
 async function main() {

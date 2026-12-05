@@ -2,6 +2,24 @@
 import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
 import { readFile, appendFile } from "fs/promises";
+import {
+  moduleHeader,
+  table,
+  dim,
+  green,
+  red,
+  yellow,
+  changeColored
+} from "../ui/theme";
+
+function statusColored(status: string): string {
+  if (status === "BUYER DOMINANCE") return green(status);
+  if (status === "SELLER DOMINANCE") return red(status);
+  if (status === "DATA INCOMPLETE" || status === "INSUFFICIENT DATA") {
+    return yellow(status);
+  }
+  return status;
+}
 
 const API = BINANCE_API;
 const COORDINATION_FILE = "data/snapshots/candidate-coordination.jsonl";
@@ -357,13 +375,10 @@ async function analyze(
 }
 
 async function main() {
-  console.log("\n===== GOATX TRADE FLOW V4.3 =====");
-  console.log("Source: Binance Aggregate Trades");
-  console.log("Time source: Binance Server Time");
-  console.log("Candidate source: Candidate Coordinator V1");
-  console.log("Discovery: Full Binance USDⓈ-M Futures USDT");
-  console.log("Ranking: Shared Coordinator selection");
-  console.log("Flow window: Radar completed 5m candle");
+  console.log("\n" + moduleHeader(
+    "GOATX TRADE FLOW V4.3",
+    "Aggregate Trades · Server Time · Coordinator V1 · Full USDⓈ-M Futures · Shared ranking · Radar 5m candle"
+  ));
 
   try {
     const clock = await fetchBinanceTime();
@@ -406,6 +421,7 @@ async function main() {
 
     const results: FlowResult[] = [];
     const failures: { symbol: string; error: string }[] = [];
+    const rows: string[][] = [];
 
     for (const candidate of loaded.candidates) {
       try {
@@ -417,22 +433,20 @@ async function main() {
 
         results.push(r);
 
-        console.log(`\n${r.symbol}`);
-        console.log("Monitoring tier:", r.tier);
-        console.log("Composite score:", r.score.toFixed(1) + "/100");
-        console.log("Radar anomaly:", r.radarRatio.toFixed(2) + "x");
-        console.log("Current 5m volume: $" + r.currentVolume.toFixed(2));
-        console.log("24h quote volume: $" + r.volume24h.toFixed(2));
-        console.log("24h trades:", r.trades24h);
-        console.log("Trades in aligned candle:", r.trades);
-        console.log("Pages:", r.pages);
-        console.log("Coverage:", r.complete ? "COMPLETE" : "INCOMPLETE");
-        console.log("Buy: $" + r.buy.toFixed(2));
-        console.log("Sell: $" + r.sell.toFixed(2));
-        console.log("Net: $" + r.net.toFixed(2));
-        console.log("Buy ratio:", (r.buyRatio * 100).toFixed(1) + "%");
-        console.log("Price change:", r.priceChange.toFixed(3) + "%");
-        console.log("Status:", r.status);
+        rows.push([
+          r.symbol,
+          r.tier,
+          r.score.toFixed(1) + "/100",
+          r.radarRatio.toFixed(2) + "x",
+          "$" + r.currentVolume.toFixed(2),
+          green("$" + r.buy.toFixed(2)),
+          red("$" + r.sell.toFixed(2)),
+          changeColored("$" + r.net.toFixed(2), r.net),
+          (r.buyRatio * 100).toFixed(1) + "%",
+          changeColored(r.priceChange.toFixed(3) + "%", r.priceChange),
+          statusColored(r.status),
+          r.complete ? green("COMPLETE") : red("INCOMPLETE")
+        ]);
 
       } catch (error: any) {
         const message =
@@ -442,13 +456,33 @@ async function main() {
           symbol: candidate.symbol,
           error: String(message)
         });
-
-        console.log(
-          `\n${candidate.symbol} | DATA ERROR: ${message}`
-        );
       }
 
       await new Promise(resolve => setTimeout(resolve, 150));
+    }
+
+    if (rows.length) {
+      console.log("\n" + table({
+        columns: [
+          { header: "SYMBOL" },
+          { header: "TIER" },
+          { header: "SCORE", align: "right" },
+          { header: "RADAR", align: "right" },
+          { header: "VOL 5M", align: "right" },
+          { header: "BUY", align: "right" },
+          { header: "SELL", align: "right" },
+          { header: "NET", align: "right" },
+          { header: "BUY%", align: "right" },
+          { header: "PRICE CHG", align: "right" },
+          { header: "STATUS" },
+          { header: "COVERAGE" }
+        ],
+        rows
+      }));
+    }
+
+    for (const failure of failures) {
+      console.log(red(`${failure.symbol} | DATA ERROR: ${failure.error}`));
     }
 
     const completeCoverage =
@@ -483,30 +517,36 @@ async function main() {
     );
 
     console.log("\n===== GOATX TRADE FLOW V4.3 SUMMARY =====");
-    console.log("Radar universe:", loaded.universe);
-    console.log("Selected:", loaded.candidates.length);
+    console.log(dim("Radar universe:") + " " + loaded.universe);
+    console.log(dim("Selected:") + " " + loaded.candidates.length);
     console.log(
-      "Priority:",
+      dim("Priority:") + " " +
       loaded.candidates.filter(x => x.tier === "PRIORITY").length
     );
     console.log(
-      "Secondary:",
+      dim("Secondary:") + " " +
       loaded.candidates.filter(x => x.tier === "SECONDARY").length
     );
     console.log(
-      "Low liquidity:",
+      dim("Low liquidity:") + " " +
       loaded.candidates.filter(x => x.tier === "LOW LIQUIDITY").length
     );
-    console.log("Analyzed:", results.length);
-    console.log("Failed:", failures.length);
-    console.log("Complete coverage:", completeCoverage);
+    console.log(dim("Analyzed:") + " " + results.length);
     console.log(
-      "Analysis window:",
-      new Date(startTime).toISOString(),
-      "to",
+      dim("Failed:") + " " +
+      (failures.length > 0 ? red(String(failures.length)) : green("0"))
+    );
+    console.log(
+      dim("Complete coverage:") + " " +
+      (completeCoverage ? green("true") : red("false"))
+    );
+    console.log(
+      dim("Analysis window:") + " " +
+      new Date(startTime).toISOString() +
+      " to " +
       new Date(endTime).toISOString()
     );
-    console.log("Saved:", OUTPUT_FILE);
+    console.log(dim("Saved:") + " " + OUTPUT_FILE);
     console.log("Status: OBSERVATION ONLY — NOT A TRADE SIGNAL");
 
   } catch (error: any) {

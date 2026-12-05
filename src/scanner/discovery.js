@@ -6,18 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const market_filter_1 = require("./market-filter");
+const theme_1 = require("../ui/theme");
 const API = binance_client_1.BINANCE_API;
-const UI = {
-    reset: "\x1b[0m",
-    bold: "\x1b[1m",
-    cyan: "\x1b[38;5;81m",
-    green: "\x1b[38;5;78m",
-    red: "\x1b[38;5;203m",
-    yellow: "\x1b[38;5;221m",
-    gray: "\x1b[38;5;245m",
-    white: "\x1b[38;5;255m"
-};
-const paint = (value, tone) => tone + value + UI.reset;
 function compact(n) {
     if (n >= 1e9)
         return (n / 1e9).toFixed(2) + "B";
@@ -29,8 +19,7 @@ function compact(n) {
 }
 async function main() {
     console.log("");
-    console.log(paint("  GOATX / MARKET DISCOVERY", UI.cyan + UI.bold));
-    console.log(paint("  BINANCE USDⓈ-M FUTURES · USDT UNIVERSE", UI.gray));
+    console.log((0, theme_1.moduleHeader)("GOATX / MARKET DISCOVERY", "BINANCE USDⓈ-M FUTURES · USDT UNIVERSE"));
     try {
         const [infoRes, tickerRes] = await Promise.all([
             axios_1.default.get(`${API}${binance_client_1.FUTURES_API_VERSION}/exchangeInfo`, {
@@ -69,36 +58,42 @@ async function main() {
         const top = markets.slice(0, 20);
         const bullish = top.filter((x) => x.change24h > 0).length;
         const bearish = top.filter((x) => x.change24h < 0).length;
-        console.log("  " + paint(`UNIVERSE ${markets.length} PAIRS`, UI.white + UI.bold) +
-            "  " + paint("TOP 20", UI.cyan));
-        console.log("  " + paint(`▲ ${bullish} BULL`, UI.green) +
-            "  " + paint(`▼ ${bearish} BEAR`, UI.red));
-        console.log(paint("  ──────────────────────────────", UI.gray));
-        for (let i = 0; i < top.length; i++) {
-            const x = top[i];
+        console.log("  " + (0, theme_1.bold)(`UNIVERSE ${markets.length} PAIRS`) +
+            "  " + (0, theme_1.accent)("TOP 20"));
+        console.log("  " + (0, theme_1.green)(`▲ ${bullish} BULL`) +
+            "  " + (0, theme_1.red)(`▼ ${bearish} BEAR`));
+        console.log((0, theme_1.dim)("  ──────────────────────────────"));
+        const rows = top.map((x, i) => {
             const up = x.change24h >= 0;
-            const tone = up ? UI.green : UI.red;
-            const tag = up ? "UP" : "DOWN";
             const sign = x.change24h > 0 ? "+" : "";
             const symbol = x.symbol.replace(/USDT$/, "");
-            console.log("  " +
-                paint(tag.padEnd(4), tone) + " " +
-                paint(symbol.padEnd(12), UI.white + UI.bold) +
-                " " + paint((sign + x.change24h.toFixed(2) + "%").padStart(8), tone));
-            console.log("       " +
-                paint("VOL ", UI.gray) +
-                paint("$" + compact(x.quoteVolume), UI.cyan) +
-                "  " +
-                paint("TRADES ", UI.gray) +
-                paint(compact(x.trades), UI.white));
-        }
-        console.log(paint("  ──────────────────────────────", UI.gray));
-        console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
-        console.log("  " + paint("24H MOMENTUM · NOT AN ENTRY SIGNAL", UI.gray));
+            return [
+                String(i + 1).padStart(2, "0"),
+                (0, theme_1.bold)(symbol),
+                up ? (0, theme_1.green)("UP") : (0, theme_1.red)("DOWN"),
+                (0, theme_1.changeColored)(sign + x.change24h.toFixed(2) + "%", x.change24h),
+                "$" + compact(x.quoteVolume),
+                compact(x.trades),
+            ];
+        });
+        console.log((0, theme_1.table)({
+            columns: [
+                { header: "#", align: "right" },
+                { header: "SYMBOL" },
+                { header: "DIR" },
+                { header: "PRICE CHG", align: "right" },
+                { header: "VOL 24H", align: "right" },
+                { header: "TRADES", align: "right" },
+            ],
+            rows,
+        }));
+        console.log((0, theme_1.dim)("  ──────────────────────────────"));
+        console.log("  " + (0, theme_1.yellow)("OBSERVATION ONLY"));
+        console.log("  " + (0, theme_1.dim)("24H MOMENTUM · NOT AN ENTRY SIGNAL"));
         console.log("");
     }
     catch (error) {
-        console.log("\n  " + paint("DISCOVERY FAILED", UI.red), error.response?.data?.msg ?? error.message);
+        console.log("\n  " + (0, theme_1.red)("DISCOVERY FAILED"), error.response?.data?.msg ?? error.message);
     }
 }
 main();

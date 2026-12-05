@@ -3,6 +3,33 @@ import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
 import fs from "fs";
 import path from "path";
+import {
+  moduleHeader,
+  table,
+  green,
+  red,
+  yellow,
+  changeColored
+} from "../ui/theme";
+
+function classificationColored(classification: string): string {
+  if (
+    classification === "BUY_ABSORPTION_CANDIDATE" ||
+    classification === "BUY_FLOW_WITH_PRICE"
+  ) {
+    return green(classification);
+  }
+  if (
+    classification === "SELL_ABSORPTION_CANDIDATE" ||
+    classification === "SELL_FLOW_WITH_PRICE"
+  ) {
+    return red(classification);
+  }
+  if (classification === "INSUFFICIENT_DATA") {
+    return yellow(classification);
+  }
+  return classification;
+}
 
 const BASE_URL = BINANCE_API;
 const SNAPSHOT_FILE = "data/snapshots/candidate-coordination.jsonl";
@@ -324,7 +351,10 @@ function analyzeTrades(
 }
 
 async function main() {
-  console.log("\n===== GOATX CVD & ABSORPTION V1 =====");
+  console.log("\n" + moduleHeader(
+    "GOATX CVD & ABSORPTION V1",
+    "Candidate Coordinator V1 · Binance Aggregate Trades · 5m candle"
+  ));
 
   const coordination = loadCoordination();
   const serverTime = await getServerTime();
@@ -371,6 +401,7 @@ async function main() {
 
   const results: CVDResult[] = [];
   const failures: string[] = [];
+  const rows: string[][] = [];
 
   for (const symbol of candidates) {
     try {
@@ -388,27 +419,45 @@ async function main() {
 
       results.push(result);
 
-      console.log(
-        `${symbol} | Trades: ${result.trades} | ` +
-        `Buy: $${Math.round(result.buyQuote)} | ` +
-        `Sell: $${Math.round(result.sellQuote)} | ` +
-        `CVD: $${Math.round(result.cvd)} | ` +
-        `Delta: ${result.deltaPercent.toFixed(2)}% | ` +
-        `Price: ${result.priceChangePercent.toFixed(3)}% | ` +
-        `${result.classification} | ` +
-        `Complete: ${result.complete}`
-      );
+      rows.push([
+        symbol,
+        String(result.trades),
+        green("$" + Math.round(result.buyQuote)),
+        red("$" + Math.round(result.sellQuote)),
+        changeColored("$" + Math.round(result.cvd), result.cvd),
+        changeColored(result.deltaPercent.toFixed(2) + "%", result.deltaPercent),
+        changeColored(result.priceChangePercent.toFixed(3) + "%", result.priceChangePercent),
+        classificationColored(result.classification),
+        result.complete ? green("true") : red("false")
+      ]);
     } catch (error: any) {
       failures.push(symbol);
 
-      console.log(
+      console.log(red(
         `${symbol} | FAILED: ${
           error.response?.status || error.message
         }`
-      );
+      ));
     }
 
     await sleep(100);
+  }
+
+  if (rows.length) {
+    console.log("\n" + table({
+      columns: [
+        { header: "SYMBOL" },
+        { header: "TRADES", align: "right" },
+        { header: "BUY", align: "right" },
+        { header: "SELL", align: "right" },
+        { header: "CVD", align: "right" },
+        { header: "DELTA", align: "right" },
+        { header: "PRICE CHG", align: "right" },
+        { header: "CLASSIFICATION" },
+        { header: "COMPLETE" }
+      ],
+      rows
+    }));
   }
 
   fs.mkdirSync(

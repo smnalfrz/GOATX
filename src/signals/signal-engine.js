@@ -40,6 +40,7 @@ const fs = __importStar(require("node:fs"));
 const path = __importStar(require("node:path"));
 const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
+const theme_1 = require("../ui/theme");
 const DIR = path.resolve("data/snapshots");
 const OUT = path.join(DIR, "signal-events.jsonl");
 const MAX_AGE = 5 * 60 * 1000;
@@ -346,47 +347,46 @@ async function main() {
         }) + "\n");
     }
     console.log("");
-    console.log(paint("  GOATX / SIGNAL REPORT", UI.cyan + UI.bold));
-    console.log("  " + paint("BUY " + counts.buy, UI.green) +
-        "  " + paint("SELL " + counts.sell, UI.red) +
-        "  " + paint("WAIT " + counts.wait, UI.yellow) +
-        "  " + paint("REJ " + counts.reject, UI.gray));
-    console.log(paint("  ──────────────────────────────", UI.gray));
+    console.log((0, theme_1.moduleHeader)("GOATX / SIGNAL REPORT"));
+    console.log("  " + (0, theme_1.green)("BUY " + counts.buy) +
+        "  " + (0, theme_1.red)("SELL " + counts.sell) +
+        "  " + (0, theme_1.yellow)("WAIT " + counts.wait) +
+        "  " + (0, theme_1.muted)("REJ " + counts.reject));
+    console.log((0, theme_1.dim)("  ──────────────────────────────"));
     for (const x of results) {
         const scoreText = finite(x.confluenceScore)
             ? x.confluenceScore.toFixed(2) : "—";
         const tag = x.decision === "BUY WATCH" ? "BUY"
             : x.decision === "SELL WATCH" ? "SELL"
                 : x.decision === "WAIT" ? "WAIT" : "REJ";
-        const tone = tag === "BUY" ? UI.green
-            : tag === "SELL" ? UI.red
-                : tag === "WAIT" ? UI.yellow : UI.gray;
-        console.log("  " + paint(tag.padEnd(4), tone) +
-            " " + paint(String(x.symbol).slice(0, 12).padEnd(12), UI.white + UI.bold) +
-            " " + paint(scoreText.padStart(6), UI.cyan));
+        const tagColored = tag === "BUY" ? (0, theme_1.green)(tag.padEnd(4))
+            : tag === "SELL" ? (0, theme_1.red)(tag.padEnd(4))
+                : tag === "WAIT" ? (0, theme_1.yellow)(tag.padEnd(4)) : (0, theme_1.muted)(tag.padEnd(4));
+        console.log("  " + tagColored +
+            " " + (0, theme_1.bold)(String(x.symbol).slice(0, 12).padEnd(12)) +
+            " " + (0, theme_1.accent)(scoreText.padStart(6)));
         if (x.flowState) {
-            const flowTone = x.flowState.includes("BUY") ? UI.green
-                : x.flowState.includes("SELL") ? UI.red : UI.gray;
-            console.log("       " + paint("FLOW ", UI.gray) +
-                paint(x.flowState, flowTone));
+            const flowColored = x.flowState.includes("BUY") ? (0, theme_1.green)(x.flowState)
+                : x.flowState.includes("SELL") ? (0, theme_1.red)(x.flowState) : (0, theme_1.muted)(x.flowState);
+            console.log("       " + (0, theme_1.muted)("FLOW ") + flowColored);
         }
         if (x.entryPrice) {
-            console.log("       " + paint("ENTRY ", UI.gray) +
-                paint(String(x.entryPrice), UI.white) +
-                paint(" @ " + new Date(x.entryObservedAt || 0).toISOString(), UI.gray));
+            console.log("       " + (0, theme_1.muted)("ENTRY ") +
+                String(x.entryPrice) +
+                (0, theme_1.muted)(" @ " + new Date(x.entryObservedAt || 0).toISOString()));
         }
         if (tag === "WAIT" || tag === "REJ") {
             const all = [...new Set((x.reasons || []).map(compactReason))];
             const shown = all.slice(0, 2);
             if (shown.length) {
                 const extra = all.length > 2 ? "  +" + (all.length - 2) : "";
-                console.log("       " + paint(shown.join(" / ") + extra, UI.gray));
+                console.log("       " + (0, theme_1.muted)(shown.join(" / ") + extra));
             }
         }
     }
-    console.log(paint("  ──────────────────────────────", UI.gray));
+    console.log((0, theme_1.dim)("  ──────────────────────────────"));
     console.log("  Snapshot saved.");
-    console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
+    console.log("  " + (0, theme_1.yellow)("OBSERVATION ONLY"));
 }
 function compactReason(reason) {
     return reason
@@ -394,21 +394,6 @@ function compactReason(reason) {
         .replace(/_/g, " ")
         .toLowerCase();
 }
-const UI = {
-    reset: "\x1b[0m",
-    bold: "\x1b[1m",
-    dim: "\x1b[2m",
-    cyan: "\x1b[38;5;51m",
-    blue: "\x1b[38;5;39m",
-    green: "\x1b[38;5;48m",
-    red: "\x1b[38;5;203m",
-    yellow: "\x1b[38;5;220m",
-    gray: "\x1b[38;5;245m",
-    white: "\x1b[38;5;255m",
-    purple: "\x1b[38;5;141m",
-    dark: "\x1b[38;5;240m"
-};
-const paint = (value, tone) => tone + value + UI.reset;
 main().catch(error => {
     console.error("SIGNAL ENGINE ERROR:", error.message);
     process.exitCode = 1;

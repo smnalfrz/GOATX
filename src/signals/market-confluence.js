@@ -34,6 +34,7 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 const fs = __importStar(require("node:fs"));
+const theme_1 = require("../ui/theme");
 const SNAPSHOT_DIR = "data/snapshots";
 const OUTPUT_FILE = `${SNAPSHOT_DIR}/market-confluence.jsonl`;
 const MAX_AGE_MS = 15 * 60 * 1000;
@@ -169,7 +170,8 @@ function getWallStats(persistence) {
 }
 function main() {
     const now = Date.now();
-    console.log("\n===== GOATX MARKET CONFLUENCE V1 =====");
+    console.log("");
+    console.log((0, theme_1.moduleHeader)("GOATX MARKET CONFLUENCE V1"));
     const radar = readLatest("volume-radar.jsonl");
     const flow = readLatest("trade-flow.jsonl");
     const cvd = readLatest("cvd-absorption.jsonl");
@@ -475,25 +477,60 @@ function main() {
     };
     fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
     fs.appendFileSync(OUTPUT_FILE, JSON.stringify(output) + "\n");
-    console.log("\n===== SOURCE VALIDATION =====");
+    console.log("");
+    console.log((0, theme_1.bold)("SOURCE VALIDATION"));
     console.log("Radar age:", Math.round(ages.radar / 1000), "sec");
     console.log("Trade Flow age:", Math.round(ages.tradeFlow / 1000), "sec");
     console.log("CVD age:", Math.round(ages.cvd / 1000), "sec");
     console.log("Order Book age:", Math.round(ages.orderbook / 1000), "sec");
     console.log("Persistence age:", Math.round(ages.persistence / 1000), "sec");
-    console.log("\n===== CONFLUENCE RESULTS =====");
+    console.log("");
+    console.log((0, theme_1.bold)("CONFLUENCE RESULTS"));
     console.log("Analyzed:", results.length);
     console.log("Missing sources:", missingSources);
     console.log("Rejected data:", rejectedData);
     console.log("Insufficient sample:", insufficientSample.length);
-    console.log("\n===== TOP 15 CANDIDATES =====");
-    for (const row of results.slice(0, 15)) {
-        console.log(`${row.symbol.padEnd(15)} | ` +
-            `Score: ${row.confluenceScore.toFixed(2).padStart(6)} | ` +
-            `${row.bias.padEnd(13)} | ` +
-            `Direction: ${row.directionalIndex.toFixed(2).padStart(7)} | ` +
-            `Volume: ${row.evidence.volumeRatio.toFixed(2)}x | ` +
-            `Buy: ${row.evidence.buyRatio.toFixed(1)}%`);
+    console.log("");
+    console.log((0, theme_1.bold)("TOP 15 CANDIDATES"));
+    const topCandidates = results.slice(0, 15);
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "SYMBOL" },
+            { header: "SCORE", align: "right" },
+            { header: "BIAS" },
+            { header: "DIRECTION", align: "right" },
+            { header: "VOLUME", align: "right" },
+            { header: "BUY", align: "right" },
+        ],
+        rows: topCandidates.map((row) => {
+            const scoreText = row.confluenceScore.toFixed(2);
+            const scoreColored = row.confluenceScore >= 65
+                ? (0, theme_1.green)(scoreText)
+                : row.confluenceScore >= 55
+                    ? (0, theme_1.yellow)(scoreText)
+                    : (0, theme_1.red)(scoreText);
+            const biasColored = row.bias === "BULLISH BIAS"
+                ? (0, theme_1.green)(row.bias)
+                : row.bias === "BEARISH BIAS"
+                    ? (0, theme_1.red)(row.bias)
+                    : (0, theme_1.muted)(row.bias);
+            const directionText = row.directionalIndex.toFixed(2);
+            const directionColored = row.directionalIndex > 0
+                ? (0, theme_1.green)(directionText)
+                : row.directionalIndex < 0
+                    ? (0, theme_1.red)(directionText)
+                    : (0, theme_1.muted)(directionText);
+            return [
+                row.symbol,
+                scoreColored,
+                biasColored,
+                directionColored,
+                `${row.evidence.volumeRatio.toFixed(2)}x`,
+                `${row.evidence.buyRatio.toFixed(1)}%`,
+            ];
+        }),
+    }));
+    for (const row of topCandidates) {
         if (row.warnings.length) {
             console.log("  Warnings:", row.warnings.join(", "));
         }

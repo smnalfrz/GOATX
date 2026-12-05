@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { bold, changeColored, green, moduleHeader, muted, red, table, yellow } from "../ui/theme";
 
 const STATE_DIR = path.resolve("data/state");
 const SIGNAL_STATE_FILE = path.join(STATE_DIR, "signal-lifecycle.json");
@@ -526,22 +527,50 @@ function formatCountdown(milliseconds: number): string {
 export async function displaySignalDashboard(): Promise<void> {
   const active = await getActiveSignals();
   const history = await getSignalHistory(20);
-  
-  console.log("\n===== SIGNAL LIFECYCLE DASHBOARD =====");
+
+  console.log("");
+  console.log(moduleHeader("SIGNAL LIFECYCLE DASHBOARD"));
   console.log(`Active / partial signals: ${active.length}`);
   console.log(`Historical signals (last 20): ${history.length}`);
-  
+
   if (active.length > 0) {
-    console.log("\n--- ACTIVE SIGNALS ---");
+    console.log("");
+    console.log(bold("ACTIVE SIGNALS"));
+    console.log(table({
+      columns: [
+        { header: "ID" },
+        { header: "SYMBOL" },
+        { header: "DIR" },
+        { header: "STATUS" },
+        { header: "AGE", align: "right" },
+        { header: "REMAIN", align: "right" },
+        { header: "CONF", align: "right" },
+        { header: "SIGNAL" },
+        { header: "ENTRY ZONE" },
+      ],
+      rows: active.map((s) => {
+        const now = Date.now();
+        const ageMin = Math.round((now - s.createdAt) / 60000);
+        const remainingMin = Math.round((s.expiresAt - now) / 60000);
+        const dirColored = s.direction === "LONG" ? green(s.direction) : red(s.direction);
+        return [
+          s.id,
+          s.symbol,
+          dirColored,
+          statusColored(s.status),
+          `${ageMin}m`,
+          `${remainingMin}m`,
+          String(s.confidence),
+          s.signalStatus,
+          s.entryZone ? `Zone: ${s.entryZone.low}-${s.entryZone.high}` : "No zone",
+        ];
+      }),
+    }));
+
     for (const s of active) {
       const now = Date.now();
-      const ageMin = Math.round((now - s.createdAt) / 60000);
-      const remainingMin = Math.round((s.expiresAt - now) / 60000);
       const reviewAt = s.estimatedReviewAt ?? (s.createdAt + s.scalpingDuration * 60000);
-      const entryStatus = s.entryZone ? `Zone: ${s.entryZone.low}-${s.entryZone.high}` : "No zone";
-      
-      console.log(`${s.id} | ${s.symbol} ${s.direction} | ${s.status} | Age: ${ageMin}m | Remaining: ${remainingMin}m | Conf: ${s.confidence} | ${s.signalStatus} | ${entryStatus}`);
-      console.log(`  ENTRY: ${s.idealPrice ?? "N/A"} | SL: ${s.stopLoss ?? "N/A"} | TP1: ${s.tp1 ?? "N/A"} | TP2: ${s.tp2 ?? "N/A"} | TP3: ${s.tp3 ?? "N/A"}`);
+      console.log(`  ${s.id} ENTRY: ${s.idealPrice ?? "N/A"} | SL: ${s.stopLoss ?? "N/A"} | TP1: ${s.tp1 ?? "N/A"} | TP2: ${s.tp2 ?? "N/A"} | TP3: ${s.tp3 ?? "N/A"}`);
       console.log(`  EST. EVALUASI: ${formatUTC(reviewAt)} | ${formatCountdown(reviewAt - now)}`);
       if (s.updates.length > 0) {
         const last = s.updates[s.updates.length - 1];
@@ -549,16 +578,54 @@ export async function displaySignalDashboard(): Promise<void> {
       }
     }
   }
-  
+
   if (history.length > 0) {
-    console.log("\n--- RECENT HISTORY ---");
-    for (const h of history.slice(0, 10)) {
-      const outcome = h.outcome ? `${h.outcome.result} (${h.outcome.pnlPercent >= 0 ? "+" : ""}${h.outcome.pnlPercent.toFixed(2)}%)` : h.status;
-      console.log(`${h.symbol} ${h.direction} | ${outcome} | Dur: ${h.outcome?.durationMinutes ?? "N/A"}m | Conf: ${h.confidence}`);
-      if (h.outcome?.closedAt) {
-        console.log(`  OUTCOME TERDETEKSI: ${formatUTC(h.outcome.closedAt)} | Exit: ${h.outcome.exitPrice}`);
-      }
-    }
+    console.log("");
+    console.log(bold("RECENT HISTORY"));
+    console.log(table({
+      columns: [
+        { header: "SYMBOL" },
+        { header: "DIR" },
+        { header: "OUTCOME" },
+        { header: "DUR", align: "right" },
+        { header: "CONF", align: "right" },
+        { header: "EXIT", align: "right" },
+        { header: "CLOSED" },
+      ],
+      rows: history.slice(0, 10).map((h) => {
+        const outcomeText = h.outcome
+          ? `${h.outcome.result} (${h.outcome.pnlPercent >= 0 ? "+" : ""}${h.outcome.pnlPercent.toFixed(2)}%)`
+          : h.status;
+        const outcomeColored = h.outcome
+          ? changeColored(outcomeText, h.outcome.pnlPercent)
+          : statusColored(h.status);
+        const dirColored = h.direction === "LONG" ? green(h.direction) : red(h.direction);
+        return [
+          h.symbol,
+          dirColored,
+          outcomeColored,
+          h.outcome ? `${h.outcome.durationMinutes}m` : "N/A",
+          String(h.confidence),
+          h.outcome ? String(h.outcome.exitPrice) : "N/A",
+          h.outcome?.closedAt ? formatUTC(h.outcome.closedAt) : "N/A",
+        ];
+      }),
+    }));
+  }
+}
+
+function statusColored(status: SignalRecord["status"]): string {
+  switch (status) {
+    case "ACTIVE":
+    case "FULL_TP":
+      return green(status);
+    case "PARTIAL_TP":
+      return yellow(status);
+    case "STOP_LOSS":
+    case "INVALIDATED":
+      return red(status);
+    default:
+      return muted(status);
   }
 }
 

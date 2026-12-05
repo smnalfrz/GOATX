@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const promises_1 = require("node:fs/promises");
+const theme_1 = require("../ui/theme");
 const API = binance_client_1.BINANCE_API;
 const COORDINATION_FILE = "data/snapshots/candidate-coordination.jsonl";
 const OUTPUT_FILE = "data/snapshots/orderbook-persistence.jsonl";
@@ -237,7 +238,7 @@ function cleanHistory(timestamp) {
     }
 }
 async function main() {
-    console.log("\n===== GOATX ORDER BOOK PERSISTENCE V2 =====");
+    console.log("\n" + (0, theme_1.moduleHeader)("GOATX ORDER BOOK PERSISTENCE V2", "One-shot observation · Candidate Coordinator V1"));
     console.log("Mode: ONE-SHOT OBSERVATION");
     console.log("Candidate source: Candidate Coordinator V1");
     console.log("Wall price tolerance:", WALL_PRICE_TOLERANCE * 100, "%");
@@ -326,13 +327,27 @@ async function main() {
         console.log("Analyzed:", results.length);
         console.log("Failed:", failures.length);
         console.log("History symbols:", levelHistory.size);
-        results.slice(0, 5).forEach(x => {
-            const bidPersistent = x.bidWalls.filter((w) => w.consecutiveObservations >= 2).length;
-            const askPersistent = x.askWalls.filter((w) => w.consecutiveObservations >= 2).length;
-            console.log(`${x.symbol} | Imbalance: ${x.imbalance1?.toFixed(2) ?? "UNKNOWN"}%` +
-                ` | Persistent bid: ${bidPersistent}` +
-                ` | Persistent ask: ${askPersistent}`);
-        });
+        if (results.length) {
+            console.log("\n" + (0, theme_1.dim)("Top 5 by |imbalance|:"));
+            console.log((0, theme_1.table)({
+                columns: [
+                    { header: "#", align: "right" },
+                    { header: "SYMBOL" },
+                    { header: "IMBALANCE", align: "right" },
+                    { header: "PERSIST BID", align: "right" },
+                    { header: "PERSIST ASK", align: "right" }
+                ],
+                rows: results.slice(0, 5).map((x, index) => [
+                    String(index + 1).padStart(2, "0"),
+                    x.symbol,
+                    x.imbalance1 == null
+                        ? "UNKNOWN%"
+                        : (0, theme_1.changeColored)(x.imbalance1.toFixed(2) + "%", x.imbalance1),
+                    String(x.bidWalls.filter((w) => w.consecutiveObservations >= 2).length),
+                    String(x.askWalls.filter((w) => w.consecutiveObservations >= 2).length)
+                ])
+            }));
+        }
         console.log("Saved snapshot:", OUTPUT_FILE);
         console.log("Saved history:", STATE_FILE);
         console.log("MODE: ONE-SHOT — NO CONTINUOUS CYCLE");

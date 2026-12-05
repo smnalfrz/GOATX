@@ -1,6 +1,7 @@
 import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
+import { moduleHeader, dim, green, red } from "../ui/theme";
 
 const API = BINANCE_API;
 const INPUT_SIGNAL_EVENTS = "data/snapshots/signal-events.jsonl";
@@ -195,16 +196,19 @@ async function main() {
   const totalSignals = allSignals.length;
   const totalOutcomes = events.filter(x => x.type === "OUTCOME").length + newOutcomes;
 
-  console.log("\n===== GOATX HISTORICAL COLLECTOR (FUTURES) =====");
-  console.log("Signals source:", signalsSource);
-  console.log("Snapshot:", signalEvents.length ? "signal-events.jsonl" : "market-confluence.jsonl");
-  console.log("Snapshot age:", Math.round((now - parseTimestamp(signalEvents[0]?.generatedAt ?? Date.now())!) / 1000), "sec");
-  console.log("Fresh sources:", signalRows.length > 0);
-  console.log("New signals:", additions.filter(x => x.type === "SIGNAL").length);
-  console.log("New outcomes:", newOutcomes);
-  console.log("Total signals:", totalSignals);
-  console.log("Total outcomes:", totalOutcomes);
-  console.log("Saved:", OUTPUT);
+  console.log("\n" + moduleHeader(
+    "GOATX HISTORICAL COLLECTOR (FUTURES)",
+    "Binance Futures ticker prices · Signal & outcome history"
+  ));
+  console.log(dim("Signals source:") + " " + signalsSource);
+  console.log(dim("Snapshot:") + " " + (signalEvents.length ? "signal-events.jsonl" : "market-confluence.jsonl"));
+  console.log(dim("Snapshot age:") + " " + Math.round((now - parseTimestamp(signalEvents[0]?.generatedAt ?? Date.now())!) / 1000) + " sec");
+  console.log(dim("Fresh sources:") + " " + (signalRows.length > 0 ? green("true") : red("false")));
+  console.log(dim("New signals:") + " " + additions.filter(x => x.type === "SIGNAL").length);
+  console.log(dim("New outcomes:") + " " + newOutcomes);
+  console.log(dim("Total signals:") + " " + totalSignals);
+  console.log(dim("Total outcomes:") + " " + totalOutcomes);
+  console.log(dim("Saved:") + " " + OUTPUT);
   console.log("Status: HISTORICAL OBSERVATION — NOT A TRADE SIGNAL");
 }
 

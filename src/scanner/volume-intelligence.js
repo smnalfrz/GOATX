@@ -7,6 +7,7 @@ const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const promises_1 = require("node:fs/promises");
 const market_filter_1 = require("./market-filter");
+const theme_1 = require("../ui/theme");
 const API = binance_client_1.BINANCE_API;
 const CONCURRENCY = 6;
 const SNAPSHOT_FILE = "data/snapshots/volume-radar.jsonl";
@@ -92,7 +93,7 @@ async function saveSnapshot(data) {
     await (0, promises_1.appendFile)(SNAPSHOT_FILE, JSON.stringify(data) + "\n", "utf8");
 }
 async function main() {
-    console.log("\n===== GOATX FULL MARKET RADAR V5 =====");
+    console.log("\n" + (0, theme_1.moduleHeader)("GOATX FULL MARKET RADAR V5", "FULL BINANCE USDⓈ-M FUTURES USDT · 5M · BASELINE 20 CANDLES"));
     console.log("Mode: FULL BINANCE USDⓈ-M FUTURES USDT");
     console.log("Time source: Binance Server Time");
     console.log("Timeframe: 5m");
@@ -185,18 +186,33 @@ async function main() {
         };
         await saveSnapshot(snapshot);
         console.log("\n===== TOP 30 VOLUME ANOMALIES =====\n");
-        results.slice(0, 30).forEach((item, index) => {
-            const liquidity = item.quoteVolume24h < 100000 ? "LOW" :
-                item.quoteVolume24h < 1000000 ? "MEDIUM" :
-                    "HIGH";
-            console.log(`${String(index + 1).padStart(2, "0")}. ${item.symbol}` +
-                ` | Volume x${item.ratio.toFixed(2)}` +
-                ` | 5m: $${item.currentVolume.toFixed(0)}` +
-                ` | Baseline: $${item.averageVolume.toFixed(0)}` +
-                ` | Price: ${item.priceChange.toFixed(2)}%` +
-                ` | 24h: $${item.quoteVolume24h.toFixed(0)}` +
-                ` | Liquidity: ${liquidity}`);
-        });
+        console.log((0, theme_1.table)({
+            columns: [
+                { header: "#", align: "right" },
+                { header: "SYMBOL" },
+                { header: "VOLUME", align: "right" },
+                { header: "5M", align: "right" },
+                { header: "BASELINE", align: "right" },
+                { header: "PRICE", align: "right" },
+                { header: "24H", align: "right" },
+                { header: "LIQUIDITY" },
+            ],
+            rows: results.slice(0, 30).map((item, index) => {
+                const liquidity = item.quoteVolume24h < 100000 ? "LOW" :
+                    item.quoteVolume24h < 1000000 ? "MEDIUM" :
+                        "HIGH";
+                return [
+                    String(index + 1).padStart(2, "0"),
+                    item.symbol,
+                    (0, theme_1.ratioColored)("x" + item.ratio.toFixed(2), item.ratio),
+                    "$" + item.currentVolume.toFixed(0),
+                    "$" + item.averageVolume.toFixed(0),
+                    (0, theme_1.changeColored)(item.priceChange.toFixed(2) + "%", item.priceChange),
+                    "$" + item.quoteVolume24h.toFixed(0),
+                    liquidity,
+                ];
+            }),
+        }));
         console.log("\n===== SNAPSHOT SAVED =====");
         console.log("File:", SNAPSHOT_FILE);
         console.log("Server timestamp:", snapshot.savedAt);

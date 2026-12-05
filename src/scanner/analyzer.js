@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const promises_1 = require("node:fs/promises");
+const theme_1 = require("../ui/theme");
 const FILE = "data/snapshots/volume-radar.jsonl";
 const SNAPSHOTS_REQUIRED = 3;
 function validCoin(item) {
@@ -88,7 +89,7 @@ function analyze(history) {
     return output.sort((a, b) => b.score - a.score);
 }
 async function main() {
-    console.log("\n===== GOATX ACTIVITY ANALYZER =====");
+    console.log("\n" + (0, theme_1.moduleHeader)("GOATX ACTIVITY ANALYZER", "3-SNAPSHOT ACTIVITY ANALYSIS · 5M VOLUME RADAR"));
     try {
         const raw = await (0, promises_1.readFile)(FILE, "utf8");
         const lines = raw
@@ -120,16 +121,30 @@ async function main() {
         });
         const results = analyze(histories);
         console.log("\n===== TOP ACTIVITY CANDIDATES =====\n");
-        results.slice(0, 30).forEach((item, index) => {
-            console.log(`${String(index + 1).padStart(2, "0")}. ${item.symbol}` +
-                ` | ${item.status}` +
-                ` | Score: ${item.score}` +
-                ` | Volume x${item.ratio.toFixed(2)}` +
-                ` | 5m: $${item.volume.toFixed(0)}` +
-                ` | Previous: $${item.previousVolume.toFixed(0)}` +
-                ` | Price: ${item.priceChange.toFixed(2)}%` +
-                ` | Liquidity: ${item.liquidity}`);
-        });
+        console.log((0, theme_1.table)({
+            columns: [
+                { header: "#", align: "right" },
+                { header: "SYMBOL" },
+                { header: "STATUS" },
+                { header: "SCORE", align: "right" },
+                { header: "VOLUME", align: "right" },
+                { header: "5M", align: "right" },
+                { header: "PREVIOUS", align: "right" },
+                { header: "PRICE", align: "right" },
+                { header: "LIQUIDITY" },
+            ],
+            rows: results.slice(0, 30).map((item, index) => [
+                String(index + 1).padStart(2, "0"),
+                item.symbol,
+                item.status,
+                String(item.score),
+                (0, theme_1.ratioColored)("x" + item.ratio.toFixed(2), item.ratio),
+                "$" + item.volume.toFixed(0),
+                "$" + item.previousVolume.toFixed(0),
+                (0, theme_1.changeColored)(item.priceChange.toFixed(2) + "%", item.priceChange),
+                item.liquidity,
+            ]),
+        }));
         const early = results.filter(item => item.status === "EARLY ACTIVITY");
         const selling = results.filter(item => item.status === "SELL PRESSURE");
         const spikes = results.filter(item => item.status === "SINGLE SPIKE");

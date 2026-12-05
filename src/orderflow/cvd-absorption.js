@@ -7,6 +7,21 @@ const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
+const theme_1 = require("../ui/theme");
+function classificationColored(classification) {
+    if (classification === "BUY_ABSORPTION_CANDIDATE" ||
+        classification === "BUY_FLOW_WITH_PRICE") {
+        return (0, theme_1.green)(classification);
+    }
+    if (classification === "SELL_ABSORPTION_CANDIDATE" ||
+        classification === "SELL_FLOW_WITH_PRICE") {
+        return (0, theme_1.red)(classification);
+    }
+    if (classification === "INSUFFICIENT_DATA") {
+        return (0, theme_1.yellow)(classification);
+    }
+    return classification;
+}
 const BASE_URL = binance_client_1.BINANCE_API;
 const SNAPSHOT_FILE = "data/snapshots/candidate-coordination.jsonl";
 const OUTPUT_FILE = "data/snapshots/cvd-absorption.jsonl";
@@ -197,7 +212,7 @@ function analyzeTrades(symbol, trades, complete) {
     };
 }
 async function main() {
-    console.log("\n===== GOATX CVD & ABSORPTION V1 =====");
+    console.log("\n" + (0, theme_1.moduleHeader)("GOATX CVD & ABSORPTION V1", "Candidate Coordinator V1 · Binance Aggregate Trades · 5m candle"));
     const coordination = loadCoordination();
     const serverTime = await getServerTime();
     const coordinatorAge = serverTime - coordination.generatedAt;
@@ -222,25 +237,45 @@ async function main() {
     console.log("Window:", new Date(coordination.candleCloseTime).toISOString());
     const results = [];
     const failures = [];
+    const rows = [];
     for (const symbol of candidates) {
         try {
             const data = await fetchAggTrades(symbol, coordination.candleOpenTime, coordination.candleCloseTime);
             const result = analyzeTrades(symbol, data.trades, data.complete);
             results.push(result);
-            console.log(`${symbol} | Trades: ${result.trades} | ` +
-                `Buy: $${Math.round(result.buyQuote)} | ` +
-                `Sell: $${Math.round(result.sellQuote)} | ` +
-                `CVD: $${Math.round(result.cvd)} | ` +
-                `Delta: ${result.deltaPercent.toFixed(2)}% | ` +
-                `Price: ${result.priceChangePercent.toFixed(3)}% | ` +
-                `${result.classification} | ` +
-                `Complete: ${result.complete}`);
+            rows.push([
+                symbol,
+                String(result.trades),
+                (0, theme_1.green)("$" + Math.round(result.buyQuote)),
+                (0, theme_1.red)("$" + Math.round(result.sellQuote)),
+                (0, theme_1.changeColored)("$" + Math.round(result.cvd), result.cvd),
+                (0, theme_1.changeColored)(result.deltaPercent.toFixed(2) + "%", result.deltaPercent),
+                (0, theme_1.changeColored)(result.priceChangePercent.toFixed(3) + "%", result.priceChangePercent),
+                classificationColored(result.classification),
+                result.complete ? (0, theme_1.green)("true") : (0, theme_1.red)("false")
+            ]);
         }
         catch (error) {
             failures.push(symbol);
-            console.log(`${symbol} | FAILED: ${error.response?.status || error.message}`);
+            console.log((0, theme_1.red)(`${symbol} | FAILED: ${error.response?.status || error.message}`));
         }
         await sleep(100);
+    }
+    if (rows.length) {
+        console.log("\n" + (0, theme_1.table)({
+            columns: [
+                { header: "SYMBOL" },
+                { header: "TRADES", align: "right" },
+                { header: "BUY", align: "right" },
+                { header: "SELL", align: "right" },
+                { header: "CVD", align: "right" },
+                { header: "DELTA", align: "right" },
+                { header: "PRICE CHG", align: "right" },
+                { header: "CLASSIFICATION" },
+                { header: "COMPLETE" }
+            ],
+            rows
+        }));
     }
     fs_1.default.mkdirSync(path_1.default.dirname(OUTPUT_FILE), { recursive: true });
     const output = {

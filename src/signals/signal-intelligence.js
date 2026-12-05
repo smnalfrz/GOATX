@@ -41,6 +41,7 @@ const path = __importStar(require("node:path"));
 const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const signal_lifecycle_1 = require("./signal-lifecycle");
+const theme_1 = require("../ui/theme");
 const SNAPSHOT_DIR = path.resolve("data/snapshots");
 const STATE_DIR = path.resolve("data/state");
 function latest(file) {
@@ -624,7 +625,8 @@ function computeSignalStatus(confluence, smartEntry, riskMgmt, regime) {
     return { status, confidence: finalScore, breakdown };
 }
 async function generateSignalIntelligence() {
-    console.log("\n===== GOATX SIGNAL INTELLIGENCE V1 =====");
+    console.log("");
+    console.log((0, theme_1.moduleHeader)("GOATX SIGNAL INTELLIGENCE V1"));
     const confluenceSnap = latest("market-confluence.jsonl");
     const cvdSnap = latest("cvd-absorption.jsonl");
     const tradeFlowSnap = latest("trade-flow.jsonl");
@@ -740,18 +742,78 @@ async function generateSignalIntelligence() {
         }
     }
     console.log(`Lifecycle: ${registered} new signal(s) registered`);
-    console.log("\n===== SIGNAL INTELLIGENCE RESULTS =====");
+    console.log("");
+    console.log((0, theme_1.bold)("SIGNAL INTELLIGENCE RESULTS"));
     console.log(`Generated ${signals.length} signal analyses`);
-    for (const s of signals.slice(0, 10)) {
-        const st = s.signalStatus;
-        const dirColor = s.direction === "LONG" ? "\x1b[38;5;48m" : s.direction === "SHORT" ? "\x1b[38;5;203m" : "\x1b[38;5;245m";
-        const reset = "\x1b[0m";
-        console.log(`\n${dirColor}${s.direction}${reset} ${s.symbol} | Status: ${st.status} | Confidence: ${st.confidence}`);
-        console.log(`  Entry: ${s.entry.status} | Zone: ${s.entry.zone ? `${s.entry.zone.low}-${s.entry.zone.high}` : "N/A"} | Ideal: ${s.entry.idealPrice ?? "N/A"}`);
-        console.log(`  Scalping: ${s.scalpingDuration.minutes}min | SL: ${s.riskManagement.stopLoss ?? "N/A"} | TP1: ${s.riskManagement.tp1 ?? "N/A"} | TP2: ${s.riskManagement.tp2 ?? "N/A"} | TP3: ${s.riskManagement.tp3 ?? "N/A"} | R/R: ${s.riskManagement.riskReward ?? "N/A"}`);
-        console.log(`  Regime: ${s.marketDetections.marketRegime} | Whale: ${s.marketDetections.whaleActivity.detected ? "YES" : "NO"} | Sweep: ${s.marketDetections.liquiditySweep.detected ? s.marketDetections.liquiditySweep.side : "NO"} | Absorption: ${s.marketDetections.cvdAbsorption.detected ? s.marketDetections.cvdAbsorption.type : "NO"}`);
-        if (s.entry.reasons.length)
-            console.log(`  Reasons: ${s.entry.reasons.join("; ")}`);
+    const topSignals = signals.slice(0, 10);
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "DIR" },
+            { header: "SYMBOL" },
+            { header: "STATUS" },
+            { header: "CONF", align: "right" },
+            { header: "ENTRY" },
+            { header: "ZONE" },
+            { header: "IDEAL", align: "right" },
+            { header: "SCALP", align: "right" },
+            { header: "SL", align: "right" },
+            { header: "TP1", align: "right" },
+            { header: "TP2", align: "right" },
+            { header: "TP3", align: "right" },
+            { header: "R/R", align: "right" },
+            { header: "REGIME" },
+            { header: "DETECTIONS" },
+        ],
+        rows: topSignals.map((s) => {
+            const st = s.signalStatus;
+            const dirColored = s.direction === "LONG"
+                ? (0, theme_1.green)(s.direction)
+                : s.direction === "SHORT"
+                    ? (0, theme_1.red)(s.direction)
+                    : (0, theme_1.muted)(s.direction);
+            const statusColored = st.status === "STRONG"
+                ? (0, theme_1.green)(st.status)
+                : st.status === "VALID"
+                    ? (0, theme_1.accent)(st.status)
+                    : st.status === "EARLY"
+                        ? (0, theme_1.yellow)(st.status)
+                        : st.status === "WAIT"
+                            ? (0, theme_1.muted)(st.status)
+                            : (0, theme_1.red)(st.status);
+            const confText = String(st.confidence);
+            const confColored = st.confidence >= 80
+                ? (0, theme_1.green)(confText)
+                : st.confidence >= 65
+                    ? (0, theme_1.accent)(confText)
+                    : st.confidence >= 45
+                        ? (0, theme_1.yellow)(confText)
+                        : (0, theme_1.red)(confText);
+            const detections = `Whale:${s.marketDetections.whaleActivity.detected ? "YES" : "NO"}` +
+                ` Sweep:${s.marketDetections.liquiditySweep.detected ? s.marketDetections.liquiditySweep.side : "NO"}` +
+                ` Abs:${s.marketDetections.cvdAbsorption.detected ? s.marketDetections.cvdAbsorption.type : "NO"}`;
+            return [
+                dirColored,
+                s.symbol,
+                statusColored,
+                confColored,
+                s.entry.status,
+                s.entry.zone ? `${s.entry.zone.low}-${s.entry.zone.high}` : "N/A",
+                s.entry.idealPrice !== null && s.entry.idealPrice !== undefined ? String(s.entry.idealPrice) : "N/A",
+                `${s.scalpingDuration.minutes}min`,
+                s.riskManagement.stopLoss !== null && s.riskManagement.stopLoss !== undefined ? String(s.riskManagement.stopLoss) : "N/A",
+                s.riskManagement.tp1 !== null && s.riskManagement.tp1 !== undefined ? String(s.riskManagement.tp1) : "N/A",
+                s.riskManagement.tp2 !== null && s.riskManagement.tp2 !== undefined ? String(s.riskManagement.tp2) : "N/A",
+                s.riskManagement.tp3 !== null && s.riskManagement.tp3 !== undefined ? String(s.riskManagement.tp3) : "N/A",
+                s.riskManagement.riskReward !== null && s.riskManagement.riskReward !== undefined ? String(s.riskManagement.riskReward) : "N/A",
+                s.marketDetections.marketRegime,
+                detections,
+            ];
+        }),
+    }));
+    for (const s of topSignals) {
+        if (s.entry.reasons.length) {
+            console.log(`  ${s.symbol} Reasons: ${s.entry.reasons.join("; ")}`);
+        }
     }
     console.log(`\nSaved: ${outputFile}`);
     console.log("Status: SIGNAL ANALYSIS — NOT FINANCIAL ADVICE");

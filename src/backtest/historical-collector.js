@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const axios_1 = __importDefault(require("axios"));
 const binance_client_1 = require("../binance-client");
 const promises_1 = require("node:fs/promises");
+const theme_1 = require("../ui/theme");
 const API = binance_client_1.BINANCE_API;
 const INPUT_SIGNAL_EVENTS = "data/snapshots/signal-events.jsonl";
 const INPUT_CONFLUENCE = "data/snapshots/market-confluence.jsonl";
@@ -162,16 +163,16 @@ async function main() {
     }
     const totalSignals = allSignals.length;
     const totalOutcomes = events.filter(x => x.type === "OUTCOME").length + newOutcomes;
-    console.log("\n===== GOATX HISTORICAL COLLECTOR (FUTURES) =====");
-    console.log("Signals source:", signalsSource);
-    console.log("Snapshot:", signalEvents.length ? "signal-events.jsonl" : "market-confluence.jsonl");
-    console.log("Snapshot age:", Math.round((now - parseTimestamp(signalEvents[0]?.generatedAt ?? Date.now())) / 1000), "sec");
-    console.log("Fresh sources:", signalRows.length > 0);
-    console.log("New signals:", additions.filter(x => x.type === "SIGNAL").length);
-    console.log("New outcomes:", newOutcomes);
-    console.log("Total signals:", totalSignals);
-    console.log("Total outcomes:", totalOutcomes);
-    console.log("Saved:", OUTPUT);
+    console.log("\n" + (0, theme_1.moduleHeader)("GOATX HISTORICAL COLLECTOR (FUTURES)", "Binance Futures ticker prices · Signal & outcome history"));
+    console.log((0, theme_1.dim)("Signals source:") + " " + signalsSource);
+    console.log((0, theme_1.dim)("Snapshot:") + " " + (signalEvents.length ? "signal-events.jsonl" : "market-confluence.jsonl"));
+    console.log((0, theme_1.dim)("Snapshot age:") + " " + Math.round((now - parseTimestamp(signalEvents[0]?.generatedAt ?? Date.now())) / 1000) + " sec");
+    console.log((0, theme_1.dim)("Fresh sources:") + " " + (signalRows.length > 0 ? (0, theme_1.green)("true") : (0, theme_1.red)("false")));
+    console.log((0, theme_1.dim)("New signals:") + " " + additions.filter(x => x.type === "SIGNAL").length);
+    console.log((0, theme_1.dim)("New outcomes:") + " " + newOutcomes);
+    console.log((0, theme_1.dim)("Total signals:") + " " + totalSignals);
+    console.log((0, theme_1.dim)("Total outcomes:") + " " + totalOutcomes);
+    console.log((0, theme_1.dim)("Saved:") + " " + OUTPUT);
     console.log("Status: HISTORICAL OBSERVATION — NOT A TRADE SIGNAL");
 }
 function snapshotFresh(generatedAt, snapshotAge, maxAge) {

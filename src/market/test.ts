@@ -1,7 +1,9 @@
 import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
+import { moduleHeader } from "../ui/theme";
 
 async function main() {
+  console.log("\n" + moduleHeader("GOATX BINANCE CONNECTION", "BINANCE USDⓈ-M FUTURES · CONNECTION CHECK"));
   try {
     const response = await axios.get(
       `${BINANCE_API}${FUTURES_API_VERSION}/exchangeInfo`,
@@ -15,7 +17,6 @@ async function main() {
     s.isFuturesTradingAllowed
     );
 
-    console.log("\n===== GOATX BINANCE CONNECTION =====");
     console.log("Connection: ONLINE");
     console.log("Futures USDT pairs:", symbols.length);
     console.log("Sample pairs:");

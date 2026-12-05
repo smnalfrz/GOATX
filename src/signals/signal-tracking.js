@@ -37,6 +37,7 @@ exports.displayTrackingDashboard = displayTrackingDashboard;
 exports.exportStatsCSV = exportStatsCSV;
 const fs = __importStar(require("node:fs"));
 const path = __importStar(require("node:path"));
+const theme_1 = require("../ui/theme");
 const STATE_DIR = path.resolve("data/state");
 const SIGNAL_HISTORY_FILE = path.join(STATE_DIR, "signal-history.jsonl");
 function loadHistory() {
@@ -154,7 +155,8 @@ function formatNumber(value) {
 function displayTrackingDashboard() {
     const records = loadHistory();
     const stats = computeAccuracyStats(records);
-    console.log("\n===== GOATX SIGNAL TRACKING DASHBOARD =====");
+    console.log("");
+    console.log((0, theme_1.moduleHeader)("GOATX SIGNAL TRACKING DASHBOARD"));
     console.log(`Total signals recorded: ${stats.total}`);
     console.log(`Completed signals: ${stats.completed}`);
     console.log(`Active (excluded from stats): ${stats.total - stats.completed}`);
@@ -162,61 +164,154 @@ function displayTrackingDashboard() {
         console.log("\nNo completed signals yet. Statistics require closed signals.");
         return;
     }
-    console.log(`\n--- OVERALL PERFORMANCE ---`);
-    console.log(`Win Rate: ${formatPercent(stats.winRate)} (${stats.completed} trades)`);
-    console.log(`Avg PnL: ${formatPercent(stats.avgPnl)}`);
+    console.log("");
+    console.log((0, theme_1.bold)("OVERALL PERFORMANCE"));
+    console.log(`Win Rate: ${(0, theme_1.changeColored)(formatPercent(stats.winRate), stats.winRate)} (${stats.completed} trades)`);
+    console.log(`Avg PnL: ${(0, theme_1.changeColored)(formatPercent(stats.avgPnl), stats.avgPnl)}`);
     console.log(`Avg Duration: ${stats.avgDuration.toFixed(1)} min`);
-    console.log(`\n--- OUTCOME DISTRIBUTION ---`);
+    console.log("");
+    console.log((0, theme_1.bold)("OUTCOME DISTRIBUTION"));
     for (const [outcome, count] of Object.entries(stats.outcomes).sort((a, b) => b[1] - a[1])) {
         const pct = (count / stats.completed * 100).toFixed(1);
         console.log(`  ${outcome}: ${count} (${pct}%)`);
     }
-    console.log(`\n--- BY SCALPING DURATION ---`);
-    console.log("Duration | Trades | Wins | Win%  | Avg PnL");
-    console.log("---------|--------|------|-------|--------");
-    for (const [dur, d] of Object.entries(stats.byDuration).sort((a, b) => Number(a[0]) - Number(b[0]))) {
-        console.log(`${dur.toString().padStart(4)}m  | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
-    }
-    console.log(`\n--- BY DIRECTION ---`);
-    console.log("Direction | Trades | Wins | Win%  | Avg PnL");
-    console.log("----------|--------|------|-------|--------");
-    for (const [dir, d] of Object.entries(stats.byDirection)) {
-        console.log(`${dir.padEnd(9)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
-    }
-    console.log(`\n--- BY SIGNAL STATUS ---`);
-    console.log("Status   | Trades | Wins | Win%  | Avg PnL");
-    console.log("---------|--------|------|-------|--------");
-    for (const [status, d] of Object.entries(stats.bySignalStatus).sort((a, b) => b[1].total - a[1].total)) {
-        console.log(`${status.padEnd(8)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
-    }
-    console.log(`\n--- BY MARKET REGIME ---`);
-    console.log("Regime   | Trades | Wins | Win%  | Avg PnL");
-    console.log("---------|--------|------|-------|--------");
-    for (const [regime, d] of Object.entries(stats.byMarketRegime).sort((a, b) => b[1].total - a[1].total)) {
-        console.log(`${regime.padEnd(8)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
-    }
-    console.log(`\n--- TOP PAIRS (min 3 trades) ---`);
-    console.log("Pair       | Trades | Wins | Win%  | Avg PnL");
-    console.log("-----------|--------|------|-------|--------");
+    console.log("");
+    console.log((0, theme_1.bold)("BY SCALPING DURATION"));
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "DURATION", align: "right" },
+            { header: "TRADES", align: "right" },
+            { header: "WINS", align: "right" },
+            { header: "WIN%", align: "right" },
+            { header: "AVG PNL", align: "right" },
+        ],
+        rows: Object.entries(stats.byDuration)
+            .sort((a, b) => Number(a[0]) - Number(b[0]))
+            .map(([dur, d]) => [
+            `${dur}m`,
+            String(d.total),
+            String(d.wins),
+            winRateColored(formatPercent(d.winRate), d.winRate),
+            (0, theme_1.changeColored)(formatPercent(d.avgPnl), d.avgPnl),
+        ]),
+    }));
+    console.log("");
+    console.log((0, theme_1.bold)("BY DIRECTION"));
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "DIRECTION" },
+            { header: "TRADES", align: "right" },
+            { header: "WINS", align: "right" },
+            { header: "WIN%", align: "right" },
+            { header: "AVG PNL", align: "right" },
+        ],
+        rows: Object.entries(stats.byDirection).map(([dir, d]) => [
+            dir,
+            String(d.total),
+            String(d.wins),
+            winRateColored(formatPercent(d.winRate), d.winRate),
+            (0, theme_1.changeColored)(formatPercent(d.avgPnl), d.avgPnl),
+        ]),
+    }));
+    console.log("");
+    console.log((0, theme_1.bold)("BY SIGNAL STATUS"));
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "STATUS" },
+            { header: "TRADES", align: "right" },
+            { header: "WINS", align: "right" },
+            { header: "WIN%", align: "right" },
+            { header: "AVG PNL", align: "right" },
+        ],
+        rows: Object.entries(stats.bySignalStatus)
+            .sort((a, b) => b[1].total - a[1].total)
+            .map(([status, d]) => [
+            status,
+            String(d.total),
+            String(d.wins),
+            winRateColored(formatPercent(d.winRate), d.winRate),
+            (0, theme_1.changeColored)(formatPercent(d.avgPnl), d.avgPnl),
+        ]),
+    }));
+    console.log("");
+    console.log((0, theme_1.bold)("BY MARKET REGIME"));
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "REGIME" },
+            { header: "TRADES", align: "right" },
+            { header: "WINS", align: "right" },
+            { header: "WIN%", align: "right" },
+            { header: "AVG PNL", align: "right" },
+        ],
+        rows: Object.entries(stats.byMarketRegime)
+            .sort((a, b) => b[1].total - a[1].total)
+            .map(([regime, d]) => [
+            regime,
+            String(d.total),
+            String(d.wins),
+            winRateColored(formatPercent(d.winRate), d.winRate),
+            (0, theme_1.changeColored)(formatPercent(d.avgPnl), d.avgPnl),
+        ]),
+    }));
+    console.log("");
+    console.log((0, theme_1.bold)("TOP PAIRS (min 3 trades)"));
     const topPairs = Object.entries(stats.byPair)
         .filter(([, d]) => d.total >= 3)
         .sort((a, b) => b[1].total - a[1].total)
         .slice(0, 15);
-    for (const [pair, d] of topPairs) {
-        console.log(`${pair.padEnd(12)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
-    }
-    console.log(`\n--- RECENT TRADES (last 10) ---`);
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "PAIR" },
+            { header: "TRADES", align: "right" },
+            { header: "WINS", align: "right" },
+            { header: "WIN%", align: "right" },
+            { header: "AVG PNL", align: "right" },
+        ],
+        rows: topPairs.map(([pair, d]) => [
+            pair,
+            String(d.total),
+            String(d.wins),
+            winRateColored(formatPercent(d.winRate), d.winRate),
+            (0, theme_1.changeColored)(formatPercent(d.avgPnl), d.avgPnl),
+        ]),
+    }));
+    console.log("");
+    console.log((0, theme_1.bold)("RECENT TRADES (last 10)"));
     const recent = records
         .filter(r => r.outcome !== null)
         .sort((a, b) => (b.outcome.closedAt) - (a.outcome.closedAt))
         .slice(0, 10);
-    console.log("Pair       | Dir  | Result      | PnL      | Dur  | Conf | Status");
-    console.log("-----------|------|-------------|----------|------|------|-------");
-    for (const r of recent) {
-        const o = r.outcome;
-        const pnlStr = formatPercent(o.pnlPercent);
-        console.log(`${r.symbol.padEnd(12)} | ${r.direction.padEnd(4)} | ${o.result.padEnd(11)} | ${pnlStr.padStart(8)} | ${o.durationMinutes.toString().padStart(3)}m | ${r.confidence.toString().padStart(4)} | ${r.signalStatus}`);
-    }
+    console.log((0, theme_1.table)({
+        columns: [
+            { header: "PAIR" },
+            { header: "DIR" },
+            { header: "RESULT" },
+            { header: "PNL", align: "right" },
+            { header: "DUR", align: "right" },
+            { header: "CONF", align: "right" },
+            { header: "STATUS" },
+        ],
+        rows: recent.map((r) => {
+            const o = r.outcome;
+            const dirColored = r.direction === "LONG" ? (0, theme_1.green)(r.direction) : (0, theme_1.red)(r.direction);
+            return [
+                r.symbol,
+                dirColored,
+                o.result,
+                (0, theme_1.changeColored)(formatPercent(o.pnlPercent), o.pnlPercent),
+                `${o.durationMinutes}m`,
+                String(r.confidence),
+                r.signalStatus,
+            ];
+        }),
+    }));
+}
+function winRateColored(formatted, value) {
+    if (value >= 50)
+        return (0, theme_1.green)(formatted);
+    if (value >= 25)
+        return (0, theme_1.yellow)(formatted);
+    return (0, theme_1.red)(formatted);
 }
 function exportStatsCSV() {
     const records = loadHistory();

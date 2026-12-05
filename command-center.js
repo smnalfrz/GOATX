@@ -3,6 +3,13 @@ const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
+// Version shown in the header; read at runtime so it always matches
+// package.json (fallback keeps the UI working if the file is missing).
+let GOATX_VERSION = "2.0.0";
+try {
+  GOATX_VERSION = require("./package.json").version || GOATX_VERSION;
+} catch { /* keep fallback */ }
+
 // ─── Theme ───────────────────────────────────────────────────────────
 const C = {
   reset: "\x1b[0m",
@@ -352,7 +359,7 @@ function panel(phase = 0) {
   const lines = [
     ...GOATXLogoFrame(phase),
     "\x1b[1;38;2;87;205;255m  GOATX FUTURES INTELLIGENCE\x1b[0m" +
-      "\x1b[38;2;91;119;210m\x1b[0m",
+      `\x1b[2m  v${GOATX_VERSION}\x1b[0m`,
     "\x1b[38;2;125;145;174m  " + GOATXClock() + "\x1b[0m",
     border + "  " + "─".repeat(width - 4) + "\x1b[0m",
     border + top + "\x1b[0m",
@@ -365,6 +372,8 @@ function panel(phase = 0) {
     "\x1b[1;38;2;130;190;255m  SYSTEM MONITOR\x1b[0m"
   ];
 
+  // Full labels, no truncation: label column sized to the longest label.
+  const labelW = Math.max(0, ...health.results.map(r => String(r.label).length));
   const items = health.results.map(r => {
     const dot = r.status === "ok"
       ? "\x1b[32m●\x1b[0m"
@@ -372,13 +381,18 @@ function panel(phase = 0) {
         ? "\x1b[33m●\x1b[0m"
         : "\x1b[31m●\x1b[0m";
 
-    const label = fit(String(r.label).toUpperCase(), 9).padEnd(9);
+    const label = String(r.label).toUpperCase().padEnd(labelW);
     const count = String(r.count).padStart(3);
     return `${dot} ${label} ${count}`;
   });
 
-  for (let i = 0; i < items.length; i += 2) {
-    lines.push("  " + (items[i] || "") + "   " + (items[i + 1] || ""));
+  // Two-column grid on wide terminals, single column when narrow (< 70).
+  if (width < 70) {
+    for (const item of items) lines.push("  " + item);
+  } else {
+    for (let i = 0; i < items.length; i += 2) {
+      lines.push("  " + (items[i] || "") + "   " + (items[i + 1] || ""));
+    }
   }
 
   lines.push(
@@ -387,12 +401,15 @@ function panel(phase = 0) {
     "\x1b[1;38;2;130;190;255m  MAIN MENU\x1b[0m"
   );
 
-  for (const [key, title] of menu) {
+  for (const [key, title, desc] of menu) {
     const kc = key.length > 1 ? "165;135;255" : "70;210;255";
     const prefix = `  [${key}] `;
     lines.push(
       `\x1b[38;2;${kc}m${prefix}\x1b[0m\x1b[1m${fit(title, width - prefix.length)}\x1b[0m`
     );
+    if (desc) {
+      lines.push(`\x1b[2m      ${fit(desc, Math.max(0, width - 6))}\x1b[0m`);
+    }
   }
 
   lines.push(

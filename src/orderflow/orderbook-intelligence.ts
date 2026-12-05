@@ -1,6 +1,13 @@
 import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
+import {
+  moduleHeader,
+  table,
+  bold,
+  changeColored,
+  ratioColored
+} from "../ui/theme";
 
 const API = BINANCE_API;
 const COORDINATION_FILE = "data/snapshots/candidate-coordination.jsonl";
@@ -235,7 +242,10 @@ async function fetchOrderBook(symbol: string) {
 }
 
 async function main() {
-  console.log("\n===== GOATX ORDER BOOK INTELLIGENCE V1 =====");
+  console.log("\n" + moduleHeader(
+    "GOATX ORDER BOOK INTELLIGENCE V1",
+    "Candidate Coordinator V1 · Futures order book depth"
+  ));
 
   try {
     const snapshot = await loadCoordination();
@@ -348,24 +358,35 @@ async function main() {
     console.log("Failed:", failed.length);
     console.log("Saved:", OUTPUT_FILE);
 
-    console.log("\nTOP ORDER BOOK IMBALANCE\n");
-
-    results.slice(0, 15).forEach((item, index) => {
-      const imbalance = item.imbalance1 === null
-        ? "UNKNOWN"
-        : `${item.imbalance1.toFixed(2)}%`;
-
-      console.log(
-        `${String(index + 1).padStart(2, "0")}. ${item.symbol}` +
-        ` | Spread: ${item.spreadBps.toFixed(2)} bps` +
-        ` | Imbalance ±1%: ${imbalance}` +
-        ` | Bid: $${item.bidDepth1.toFixed(0)}` +
-        ` | Ask: $${item.askDepth1.toFixed(0)}` +
-        ` | Liquidity: ${item.liquidity}` +
-        ` | Radar ratio: ${item.ratio.toFixed(2)}x` +
-        ` | Tier: ${item.tier}`
-      );
-    });
+    if (results.length) {
+      console.log("\n" + bold("TOP ORDER BOOK IMBALANCE"));
+      console.log(table({
+        columns: [
+          { header: "#", align: "right" },
+          { header: "SYMBOL" },
+          { header: "SPREAD", align: "right" },
+          { header: "IMBALANCE ±1%", align: "right" },
+          { header: "BID ±1%", align: "right" },
+          { header: "ASK ±1%", align: "right" },
+          { header: "LIQUIDITY" },
+          { header: "RADAR", align: "right" },
+          { header: "TIER" }
+        ],
+        rows: results.slice(0, 15).map((item, index) => [
+          String(index + 1).padStart(2, "0"),
+          item.symbol,
+          item.spreadBps.toFixed(2) + " bps",
+          item.imbalance1 === null
+            ? "UNKNOWN"
+            : changeColored(item.imbalance1.toFixed(2) + "%", item.imbalance1),
+          "$" + item.bidDepth1.toFixed(0),
+          "$" + item.askDepth1.toFixed(0),
+          item.liquidity,
+          ratioColored(item.ratio.toFixed(2) + "x", item.ratio),
+          item.tier
+        ])
+      }));
+    }
 
     console.log("\nStatus: ORDER BOOK OBSERVATION — NOT A TRADE SIGNAL");
 

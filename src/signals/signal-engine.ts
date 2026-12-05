@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import axios from "axios";
 import { BINANCE_API, FUTURES_API_VERSION } from "../binance-client";
+import { accent, bold, dim, green, moduleHeader, muted, red, yellow } from "../ui/theme";
 
 const DIR = path.resolve("data/snapshots");
 const OUT = path.join(DIR, "signal-events.jsonl");
@@ -350,12 +351,12 @@ async function main() {
   }
 
   console.log("");
-  console.log(paint("  GOATX / SIGNAL REPORT", UI.cyan + UI.bold));
-  console.log("  " + paint("BUY " + counts.buy, UI.green) +
-    "  " + paint("SELL " + counts.sell, UI.red) +
-    "  " + paint("WAIT " + counts.wait, UI.yellow) +
-    "  " + paint("REJ " + counts.reject, UI.gray));
-  console.log(paint("  ──────────────────────────────", UI.gray));
+  console.log(moduleHeader("GOATX / SIGNAL REPORT"));
+  console.log("  " + green("BUY " + counts.buy) +
+    "  " + red("SELL " + counts.sell) +
+    "  " + yellow("WAIT " + counts.wait) +
+    "  " + muted("REJ " + counts.reject));
+  console.log(dim("  ──────────────────────────────"));
 
   for (const x of results) {
     const scoreText = finite(x.confluenceScore)
@@ -365,27 +366,26 @@ async function main() {
       : x.decision === "SELL WATCH" ? "SELL"
       : x.decision === "WAIT" ? "WAIT" : "REJ";
 
-    const tone = tag === "BUY" ? UI.green
-      : tag === "SELL" ? UI.red
-      : tag === "WAIT" ? UI.yellow : UI.gray;
+    const tagColored = tag === "BUY" ? green(tag.padEnd(4))
+      : tag === "SELL" ? red(tag.padEnd(4))
+      : tag === "WAIT" ? yellow(tag.padEnd(4)) : muted(tag.padEnd(4));
 
     console.log(
-      "  " + paint(tag.padEnd(4), tone) +
-      " " + paint(String(x.symbol).slice(0, 12).padEnd(12), UI.white + UI.bold) +
-      " " + paint(scoreText.padStart(6), UI.cyan)
+      "  " + tagColored +
+      " " + bold(String(x.symbol).slice(0, 12).padEnd(12)) +
+      " " + accent(scoreText.padStart(6))
     );
 
     if (x.flowState) {
-      const flowTone = x.flowState.includes("BUY") ? UI.green
-        : x.flowState.includes("SELL") ? UI.red : UI.gray;
-      console.log("       " + paint("FLOW ", UI.gray) +
-        paint(x.flowState, flowTone));
+      const flowColored = x.flowState.includes("BUY") ? green(x.flowState)
+        : x.flowState.includes("SELL") ? red(x.flowState) : muted(x.flowState);
+      console.log("       " + muted("FLOW ") + flowColored);
     }
 
     if (x.entryPrice) {
-      console.log("       " + paint("ENTRY ", UI.gray) +
-        paint(String(x.entryPrice), UI.white) +
-        paint(" @ " + new Date(x.entryObservedAt || 0).toISOString(), UI.gray));
+      console.log("       " + muted("ENTRY ") +
+        String(x.entryPrice) +
+        muted(" @ " + new Date(x.entryObservedAt || 0).toISOString()));
     }
 
     if (tag === "WAIT" || tag === "REJ") {
@@ -393,14 +393,14 @@ async function main() {
       const shown = all.slice(0, 2);
       if (shown.length) {
         const extra = all.length > 2 ? "  +" + (all.length - 2) : "";
-        console.log("       " + paint(shown.join(" / ") + extra, UI.gray));
+        console.log("       " + muted(shown.join(" / ") + extra));
       }
     }
   }
 
-  console.log(paint("  ──────────────────────────────", UI.gray));
+  console.log(dim("  ──────────────────────────────"));
   console.log("  Snapshot saved.");
-  console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
+  console.log("  " + yellow("OBSERVATION ONLY"));
 
 }
 
@@ -410,24 +410,6 @@ function compactReason(reason: string): string {
     .replace(/_/g, " ")
     .toLowerCase();
 }
-
-const UI = {
-  reset: "\x1b[0m",
-  bold: "\x1b[1m",
-  dim: "\x1b[2m",
-  cyan: "\x1b[38;5;51m",
-  blue: "\x1b[38;5;39m",
-  green: "\x1b[38;5;48m",
-  red: "\x1b[38;5;203m",
-  yellow: "\x1b[38;5;220m",
-  gray: "\x1b[38;5;245m",
-  white: "\x1b[38;5;255m",
-  purple: "\x1b[38;5;141m",
-  dark: "\x1b[38;5;240m"
-};
-
-const paint = (value: string, tone: string) =>
-  tone + value + UI.reset;
 
 main().catch(error => {
   console.error("SIGNAL ENGINE ERROR:", error.message);
