@@ -52,7 +52,7 @@ function loadHistory() {
 }
 function computeAccuracyStats(records) {
     const completed = records.filter(r => r.outcome !== null);
-    const active = records.filter(r => r.status === "ACTIVE");
+    const active = records.filter(r => r.status === "ACTIVE" || r.status === "PARTIAL_TP");
     const stats = {
         total: records.length,
         completed: completed.length,

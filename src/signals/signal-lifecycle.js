@@ -550,3 +550,4 @@ async function main() {
 if (require.main === module) {
     main().catch(console.error);
 }
+//# sourceMappingURL=signal-lifecycle.js.map
