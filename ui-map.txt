@@ -1,19 +1,20 @@
 ===== src/scanner/discovery.ts =====
-9:  console.log("\n===== GOATX MARKET DISCOVERY =====");
-60:    console.log("Eligible pairs:", markets.length);
-61:    console.log("Universe: Dynamic Binance Spot USDT");
-62:    console.log("Liquidity floor: NONE");
-63:    console.log("Pair limit: NONE");
-64:    console.log("Shared market filter: ACTIVE");
-65:    console.log("BTC / ETH excluded: YES");
-66:    console.log("Stablecoin / fiat filter: ACTIVE");
-67:    console.log("Known tokenized equities filter: ACTIVE");
-69:    console.log("\nTOP 20 BY 24H QUOTE VOLUME\n");
-72:      console.log(
-82:    console.log(
+29:  console.log("");
+30:  console.log(paint("  GOATX / MARKET DISCOVERY", UI.cyan + UI.bold));
+31:  console.log(paint("  BINANCE USDⓈ-M FUTURES · USDT UNIVERSE", UI.gray));
+86:    console.log(
+90:    console.log(
+94:    console.log(paint("  ──────────────────────────────", UI.gray));
+104:      console.log(
+114:      console.log(
+124:    console.log(paint("  ──────────────────────────────", UI.gray));
+125:    console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
+126:    console.log("  " + paint("24H MOMENTUM · NOT AN ENTRY SIGNAL", UI.gray));
+127:    console.log("");
+130:    console.log(
 ===== src/scanner/volume-intelligence.ts =====
 169:  console.log("\n===== GOATX FULL MARKET RADAR V5 =====");
-170:  console.log("Mode: FULL BINANCE SPOT USDT");
+170:  console.log("Mode: FULL BINANCE USDⓈ-M FUTURES USDT");
 171:  console.log("Time source: Binance Server Time");
 172:  console.log("Timeframe: 5m");
 173:  console.log("Baseline: 20 completed candles");
@@ -70,13 +71,12 @@
 377:  console.log("  Candle: " + new Date(snapshot.candleOpenTime).toISOString());
 378:  console.log(paint("  STATUS: SUCCESS", UI.green));
 379:  console.log("  Snapshot saved.");
-384:  console.error("\nCOORDINATOR FAILED:", error.message);
 ===== src/orderflow/trade-flow.ts =====
 360:  console.log("\n===== GOATX TRADE FLOW V4.3 =====");
 361:  console.log("Source: Binance Aggregate Trades");
 362:  console.log("Time source: Binance Server Time");
 363:  console.log("Candidate source: Candidate Coordinator V1");
-364:  console.log("Discovery: Full Binance Spot USDT");
+364:  console.log("Discovery: Full Binance USDⓈ-M Futures USDT");
 365:  console.log("Ranking: Shared Coordinator selection");
 366:  console.log("Flow window: Radar completed 5m candle");
 371:    console.log("\n===== CLOCK SYNCHRONIZATION =====");
@@ -140,7 +140,6 @@
 444:  console.log(
 450:  console.log("Saved:", OUTPUT_FILE);
 451:  console.log("Status: OBSERVATION ONLY — NOT A TRADE SIGNAL");
-455:  console.error("\nFATAL:", error.message);
 ===== src/orderflow/orderbook-intelligence.ts =====
 238:  console.log("\n===== GOATX ORDER BOOK INTELLIGENCE V1 =====");
 271:  console.log("Candidate source: Candidate Coordinator V1");
@@ -159,7 +158,6 @@
 351:    console.log("\nTOP ORDER BOOK IMBALANCE\n");
 358:      console.log(
 370:    console.log("\nStatus: ORDER BOOK OBSERVATION — NOT A TRADE SIGNAL");
-373:    console.error(
 ===== src/orderflow/orderbook-persistence.ts =====
 353:  console.log("\n===== GOATX ORDER BOOK PERSISTENCE V2 =====");
 354:  console.log("Mode: ONE-SHOT OBSERVATION");
@@ -178,52 +176,151 @@
 496:    console.log("Saved snapshot:", OUTPUT_FILE);
 497:    console.log("Saved history:", STATE_FILE);
 498:    console.log("MODE: ONE-SHOT — NO CONTINUOUS CYCLE");
-500:    console.error(
-509:  console.error("PERSISTENCE ERROR:", error.message);
 ===== src/signals/market-confluence.ts =====
 216:  console.log("\n===== GOATX MARKET CONFLUENCE V1 =====");
-637:  console.log("\n===== SOURCE VALIDATION =====");
-638:  console.log("Radar age:", Math.round(ages.radar / 1000), "sec");
-639:  console.log("Trade Flow age:", Math.round(ages.tradeFlow / 1000), "sec");
-640:  console.log("CVD age:", Math.round(ages.cvd / 1000), "sec");
-641:  console.log("Order Book age:", Math.round(ages.orderbook / 1000), "sec");
-642:  console.log("Persistence age:", Math.round(ages.persistence / 1000), "sec");
-644:  console.log("\n===== CONFLUENCE RESULTS =====");
-645:  console.log("Analyzed:", results.length);
-646:  console.log("Missing sources:", missingSources);
-647:  console.log("Rejected data:", rejectedData);
-648:  console.log("Insufficient sample:", insufficientSample.length);
-650:  console.log("\n===== TOP 15 CANDIDATES =====");
-653:    console.log(
-663:      console.log("  Warnings:", row.warnings.join(", "));
-667:  console.log("\nSaved:", OUTPUT_FILE);
-668:  console.log("Status: OBSERVATION ONLY - NOT A TRADE SIGNAL");
-674:  console.error("\nCONFLUENCE ERROR:", error.message);
+655:  console.log("\n===== SOURCE VALIDATION =====");
+656:  console.log("Radar age:", Math.round(ages.radar / 1000), "sec");
+657:  console.log("Trade Flow age:", Math.round(ages.tradeFlow / 1000), "sec");
+658:  console.log("CVD age:", Math.round(ages.cvd / 1000), "sec");
+659:  console.log("Order Book age:", Math.round(ages.orderbook / 1000), "sec");
+660:  console.log("Persistence age:", Math.round(ages.persistence / 1000), "sec");
+662:  console.log("\n===== CONFLUENCE RESULTS =====");
+663:  console.log("Analyzed:", results.length);
+664:  console.log("Missing sources:", missingSources);
+665:  console.log("Rejected data:", rejectedData);
+666:  console.log("Insufficient sample:", insufficientSample.length);
+668:  console.log("\n===== TOP 15 CANDIDATES =====");
+671:    console.log(
+681:      console.log("  Warnings:", row.warnings.join(", "));
+685:  console.log("\nSaved:", OUTPUT_FILE);
+686:  console.log("Status: OBSERVATION ONLY - NOT A TRADE SIGNAL");
 ===== src/signals/signal-engine.ts =====
-61:    console.log("SIGNAL ENGINE: REJECT");
-62:    console.log("Missing snapshots:", missing.join(", "));
-84:    console.log("SIGNAL ENGINE: REJECT — STALE DATA");
-86:      console.log(`  ${name}: ${finite(ms) ? Math.round((ms as number) / 1000) + "s old" : "UNKNOWN"}`);
-88:    if (staleSources.length) console.log("  Stale confluence sources:", staleSources.join(", "));
-287:  console.log("");
-288:  console.log(paint("  GOATX / SIGNAL REPORT", UI.cyan + UI.bold));
-289:  console.log("  " + paint("BUY " + counts.buy, UI.green) +
-293:  console.log(paint("  ──────────────────────────────", UI.gray));
-307:    console.log(
-316:      console.log("       " + paint("FLOW ", UI.gray) +
-325:        console.log("       " + paint(shown.join(" / ") + extra, UI.gray));
-330:  console.log(paint("  ──────────────────────────────", UI.gray));
-331:  console.log("  Snapshot saved.");
-332:  console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
+115:    console.log("SIGNAL ENGINE: REJECT");
+116:    console.log("Missing snapshots:", missing.join(", "));
+138:    console.log("SIGNAL ENGINE: REJECT — STALE DATA");
+140:      console.log(`  ${name}: ${finite(ms) ? Math.round((ms as number) / 1000) + "s old" : "UNKNOWN"}`);
+142:    if (staleSources.length) console.log("  Stale confluence sources:", staleSources.join(", "));
+352:  console.log("");
+353:  console.log(paint("  GOATX / SIGNAL REPORT", UI.cyan + UI.bold));
+354:  console.log("  " + paint("BUY " + counts.buy, UI.green) +
+358:  console.log(paint("  ──────────────────────────────", UI.gray));
+372:    console.log(
+381:      console.log("       " + paint("FLOW ", UI.gray) +
+386:      console.log("       " + paint("ENTRY ", UI.gray) +
+396:        console.log("       " + paint(shown.join(" / ") + extra, UI.gray));
+401:  console.log(paint("  ──────────────────────────────", UI.gray));
+402:  console.log("  Snapshot saved.");
+403:  console.log("  " + paint("OBSERVATION ONLY", UI.yellow));
 ===== src/backtest/historical-collector.ts =====
-108:    console.log("Latest signal skipped: snapshot/source stale or invalid.");
-152:  console.log("\n===== GOATX HISTORICAL COLLECTOR =====");
-153:  console.log("Snapshot:", snapshot.generatedAt);
-154:  console.log("Snapshot age:", Math.round(snapshotAge / 1000), "sec");
-155:  console.log("Fresh sources:", sourceFresh);
-156:  console.log("New signals:", additions.filter(x => x.type === "SIGNAL").length);
-157:  console.log("New outcomes:", additions.filter(x => x.type === "OUTCOME").length);
-158:  console.log("Total events:", events.length + additions.length);
-159:  console.log("Saved:", OUTPUT);
-160:  console.log("Status: HISTORICAL OBSERVATION — NOT A TRADE SIGNAL");
-164:  console.error("HISTORICAL COLLECTOR ERROR:", error.message);
+106:      console.log("Latest signal skipped: snapshot/source stale or invalid.");
+198:  console.log("\n===== GOATX HISTORICAL COLLECTOR (FUTURES) =====");
+199:  console.log("Signals source:", signalsSource);
+200:  console.log("Snapshot:", signalEvents.length ? "signal-events.jsonl" : "market-confluence.jsonl");
+201:  console.log("Snapshot age:", Math.round((now - parseTimestamp(signalEvents[0]?.generatedAt ?? Date.now())!) / 1000), "sec");
+202:  console.log("Fresh sources:", signalRows.length > 0);
+203:  console.log("New signals:", additions.filter(x => x.type === "SIGNAL").length);
+204:  console.log("New outcomes:", newOutcomes);
+205:  console.log("Total signals:", totalSignals);
+206:  console.log("Total outcomes:", totalOutcomes);
+207:  console.log("Saved:", OUTPUT);
+208:  console.log("Status: HISTORICAL OBSERVATION — NOT A TRADE SIGNAL");
+===== src/scanner/analyzer.ts =====
+131:  console.log("\n===== GOATX ACTIVITY ANALYZER =====");
+150:      console.log("Not enough snapshots.");
+151:      console.log("Available:", snapshots.length);
+152:      console.log("Required:", SNAPSHOTS_REQUIRED);
+165:    console.log("Snapshots:", lastThree.length);
+168:      console.log(
+175:    console.log("\n===== TOP ACTIVITY CANDIDATES =====\n");
+178:      console.log(
+202:    console.log("\n===== ANALYSIS SUMMARY =====");
+203:    console.log("Comparable pairs:", results.length);
+204:    console.log("Early activity:", early.length);
+205:    console.log("Sell pressure:", selling.length);
+206:    console.log("Single spikes:", spikes.length);
+208:    console.log("\nIMPORTANT:");
+209:    console.log("This is historical activity analysis.");
+210:    console.log("It does not confirm buying or accumulation.");
+211:    console.log("It is NOT a price prediction or trade signal.");
+214:    console.log("\nANALYZER FAILED:", error.message);
+===== src/market/test.ts =====
+18:    console.log("\n===== GOATX BINANCE CONNECTION =====");
+19:    console.log("Connection: ONLINE");
+20:    console.log("Futures USDT pairs:", symbols.length);
+21:    console.log("Sample pairs:");
+24:      console.log("-", s.symbol);
+28:    console.log("Connection: FAILED");
+29:    console.log(error.message);
+===== src/signals/signal-intelligence.ts =====
+706:  console.log("\n===== GOATX SIGNAL INTELLIGENCE V1 =====");
+718:    console.log("SIGNAL INTELLIGENCE: REJECT");
+719:    console.log("Missing snapshots:", missing.join(", "));
+734:  console.log(`Analyzing ${confluence.results.length} candidates...`);
+836:  console.log(`Lifecycle: ${registered} new signal(s) registered`);
+838:  console.log("\n===== SIGNAL INTELLIGENCE RESULTS =====");
+839:  console.log(`Generated ${signals.length} signal analyses`);
+846:    console.log(`\n${dirColor}${s.direction}${reset} ${s.symbol} | Status: ${st.status} | Confidence: ${st.confidence}`);
+847:    console.log(`  Entry: ${s.entry.status} | Zone: ${s.entry.zone ? `${s.entry.zone.low}-${s.entry.zone.high}` : "N/A"} | Ideal: ${s.entry.idealPrice ?? "N/A"}`);
+848:    console.log(`  Scalping: ${s.scalpingDuration.minutes}min | SL: ${s.riskManagement.stopLoss ?? "N/A"} | TP1: ${s.riskManagement.tp1 ?? "N/A"} | TP2: ${s.riskManagement.tp2 ?? "N/A"} | TP3: ${s.riskManagement.tp3 ?? "N/A"} | R/R: ${s.riskManagement.riskReward ?? "N/A"}`);
+849:    console.log(`  Regime: ${s.marketDetections.marketRegime} | Whale: ${s.marketDetections.whaleActivity.detected ? "YES" : "NO"} | Sweep: ${s.marketDetections.liquiditySweep.detected ? s.marketDetections.liquiditySweep.side : "NO"} | Absorption: ${s.marketDetections.cvdAbsorption.detected ? s.marketDetections.cvdAbsorption.type : "NO"}`);
+850:    if (s.entry.reasons.length) console.log(`  Reasons: ${s.entry.reasons.join("; ")}`);
+853:  console.log(`\nSaved: ${outputFile}`);
+854:  console.log("Status: SIGNAL ANALYSIS — NOT FINANCIAL ADVICE");
+===== src/signals/signal-lifecycle.ts =====
+249:      console.log(`Anti-replay: Signal ${signalId} matches existing active signal ${existing.id}`);
+286:  console.log(`Registered signal: ${signalId} (expires in ${Math.round((expiresAt - now) / 60000)}min)`);
+424:    console.log(`Signal ${signalId} not found or not active`);
+430:    console.log(`Cancellation postponed: current price unavailable for ${record.symbol}`);
+451:  console.log(`Cancelled signal: ${signalId} - ${reason}`);
+530:  console.log("\n===== SIGNAL LIFECYCLE DASHBOARD =====");
+531:  console.log(`Active / partial signals: ${active.length}`);
+532:  console.log(`Historical signals (last 20): ${history.length}`);
+535:    console.log("\n--- ACTIVE SIGNALS ---");
+543:      console.log(`${s.id} | ${s.symbol} ${s.direction} | ${s.status} | Age: ${ageMin}m | Remaining: ${remainingMin}m | Conf: ${s.confidence} | ${s.signalStatus} | ${entryStatus}`);
+544:      console.log(`  ENTRY: ${s.idealPrice ?? "N/A"} | SL: ${s.stopLoss ?? "N/A"} | TP1: ${s.tp1 ?? "N/A"} | TP2: ${s.tp2 ?? "N/A"} | TP3: ${s.tp3 ?? "N/A"}`);
+545:      console.log(`  EST. EVALUASI: ${formatUTC(reviewAt)} | ${formatCountdown(reviewAt - now)}`);
+548:        console.log(`  Last update: ${new Date(last.timestamp).toLocaleTimeString("en-GB", { timeZone: "UTC", hour12: false })} - ${last.details}`);
+554:    console.log("\n--- RECENT HISTORY ---");
+557:      console.log(`${h.symbol} ${h.direction} | ${outcome} | Dur: ${h.outcome?.durationMinutes ?? "N/A"}m | Conf: ${h.confidence}`);
+559:        console.log(`  OUTCOME TERDETEKSI: ${formatUTC(h.outcome.closedAt)} | Exit: ${h.outcome.exitPrice}`);
+572:      console.log("Monitoring complete");
+579:      console.log(`Cleaned up ${removed} expired/cancelled signals`);
+582:      console.log("Usage: registerSignal() from signal-intelligence output");
+585:      console.log("Commands: monitor, dashboard, cleanup");
+===== src/signals/signal-tracking.ts =====
+176:  console.log("\n===== GOATX SIGNAL TRACKING DASHBOARD =====");
+177:  console.log(`Total signals recorded: ${stats.total}`);
+178:  console.log(`Completed signals: ${stats.completed}`);
+179:  console.log(`Active (excluded from stats): ${stats.total - stats.completed}`);
+182:    console.log("\nNo completed signals yet. Statistics require closed signals.");
+186:  console.log(`\n--- OVERALL PERFORMANCE ---`);
+187:  console.log(`Win Rate: ${formatPercent(stats.winRate)} (${stats.completed} trades)`);
+188:  console.log(`Avg PnL: ${formatPercent(stats.avgPnl)}`);
+189:  console.log(`Avg Duration: ${stats.avgDuration.toFixed(1)} min`);
+191:  console.log(`\n--- OUTCOME DISTRIBUTION ---`);
+194:    console.log(`  ${outcome}: ${count} (${pct}%)`);
+197:  console.log(`\n--- BY SCALPING DURATION ---`);
+198:  console.log("Duration | Trades | Wins | Win%  | Avg PnL");
+199:  console.log("---------|--------|------|-------|--------");
+201:    console.log(`${dur.toString().padStart(4)}m  | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
+204:  console.log(`\n--- BY DIRECTION ---`);
+205:  console.log("Direction | Trades | Wins | Win%  | Avg PnL");
+206:  console.log("----------|--------|------|-------|--------");
+208:    console.log(`${dir.padEnd(9)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
+211:  console.log(`\n--- BY SIGNAL STATUS ---`);
+212:  console.log("Status   | Trades | Wins | Win%  | Avg PnL");
+213:  console.log("---------|--------|------|-------|--------");
+215:    console.log(`${status.padEnd(8)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
+218:  console.log(`\n--- BY MARKET REGIME ---`);
+219:  console.log("Regime   | Trades | Wins | Win%  | Avg PnL");
+220:  console.log("---------|--------|------|-------|--------");
+222:    console.log(`${regime.padEnd(8)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
+225:  console.log(`\n--- TOP PAIRS (min 3 trades) ---`);
+226:  console.log("Pair       | Trades | Wins | Win%  | Avg PnL");
+227:  console.log("-----------|--------|------|-------|--------");
+233:    console.log(`${pair.padEnd(12)} | ${d.total.toString().padStart(6)} | ${d.wins.toString().padStart(4)} | ${formatPercent(d.winRate).padStart(6)} | ${formatPercent(d.avgPnl)}`);
+236:  console.log(`\n--- RECENT TRADES (last 10) ---`);
+241:  console.log("Pair       | Dir  | Result      | PnL      | Dur  | Conf | Status");
+242:  console.log("-----------|------|-------------|----------|------|------|-------");
+246:    console.log(`${r.symbol.padEnd(12)} | ${r.direction.padEnd(4)} | ${o.result.padEnd(11)} | ${pnlStr.padStart(8)} | ${o.durationMinutes.toString().padStart(3)}m | ${r.confidence.toString().padStart(4)} | ${r.signalStatus}`);
+296:      console.log(`Exported to ${outFile}`);

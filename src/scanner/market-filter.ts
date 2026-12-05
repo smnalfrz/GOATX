@@ -43,36 +43,6 @@ const LEVERAGED_SUFFIXES = [
   "BEAR"
 ];
 
-export function isEligibleSpotUsdt(symbolInfo: {
-  symbol: string;
-  status: string;
-  quoteAsset: string;
-  baseAsset: string;
-  isSpotTradingAllowed: boolean;
-}): boolean {
-  if (symbolInfo.status !== "TRADING") return false;
-  if (symbolInfo.quoteAsset !== "USDT") return false;
-  if (!symbolInfo.isSpotTradingAllowed) return false;
-
-  if (EXCLUDED_BASE_ASSETS.has(symbolInfo.baseAsset)) {
-    return false;
-  }
-
-  if (EXCLUDED_SYMBOLS.has(symbolInfo.symbol)) {
-    return false;
-  }
-
-  if (
-    LEVERAGED_SUFFIXES.some(suffix =>
-      symbolInfo.baseAsset.endsWith(suffix)
-    )
-  ) {
-    return false;
-  }
-
-  return true;
-}
-
 export function isEligibleFuturesUsdt(symbolInfo: {
   symbol: string;
   status: string;

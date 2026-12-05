@@ -1,6 +1,5 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isEligibleSpotUsdt = isEligibleSpotUsdt;
 exports.isEligibleFuturesUsdt = isEligibleFuturesUsdt;
 const EXCLUDED_BASE_ASSETS = new Set([
     // Stablecoins
@@ -40,24 +39,6 @@ const LEVERAGED_SUFFIXES = [
     "BULL",
     "BEAR"
 ];
-function isEligibleSpotUsdt(symbolInfo) {
-    if (symbolInfo.status !== "TRADING")
-        return false;
-    if (symbolInfo.quoteAsset !== "USDT")
-        return false;
-    if (!symbolInfo.isSpotTradingAllowed)
-        return false;
-    if (EXCLUDED_BASE_ASSETS.has(symbolInfo.baseAsset)) {
-        return false;
-    }
-    if (EXCLUDED_SYMBOLS.has(symbolInfo.symbol)) {
-        return false;
-    }
-    if (LEVERAGED_SUFFIXES.some(suffix => symbolInfo.baseAsset.endsWith(suffix))) {
-        return false;
-    }
-    return true;
-}
 function isEligibleFuturesUsdt(symbolInfo) {
     if (symbolInfo.status !== "TRADING")
         return false;
