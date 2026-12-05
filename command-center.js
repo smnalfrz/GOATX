@@ -496,10 +496,20 @@ function askWithLiveTimer(rl, promptText) {
 async function verifyLicense(rl) {
   const fs = require("fs");
   const path = require("path");
+  const crypto = require("crypto");
   const licenseFile = path.join(__dirname, ".goatx-license");
 
+  // SHA-256 hash of the license key. Only the hash is stored in source —
+  // the key itself never appears here, so reading this file does not
+  // reveal it. To rotate the key, replace this hash and issue a new key.
+  // NOTE: license files written by older versions hold the old literal
+  // key, not a hash, so they no longer match and the user is re-prompted.
+  const LICENSE_HASH = "a7f6f228c56c248ac706f246efd8e000dc7b65c34e9b87fdb4d898faeefdb858";
+
+  const hashKey = (k) => crypto.createHash("sha256").update(k.trim()).digest("hex");
+
   if (fs.existsSync(licenseFile) &&
-      fs.readFileSync(licenseFile, "utf8").trim() === "GOATXXGOAT") {
+      fs.readFileSync(licenseFile, "utf8").trim() === LICENSE_HASH) {
     return true;
   }
 
@@ -511,12 +521,12 @@ async function verifyLicense(rl) {
     rl.question("  ENTER LICENSE KEY > ", resolve);
   });
 
-  if (key.trim() !== "GOATXXGOAT") {
+  if (hashKey(key) !== LICENSE_HASH) {
     console.log("\n  INVALID LICENSE KEY.");
     return false;
   }
 
-  fs.writeFileSync(licenseFile, "GOATXXGOAT", { mode: 0o600 });
+  fs.writeFileSync(licenseFile, LICENSE_HASH, { mode: 0o600 });
   console.log("\n  ACCESS GRANTED.");
   await new Promise(r => setTimeout(r, 1000));
   return true;
